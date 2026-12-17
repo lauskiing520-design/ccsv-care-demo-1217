@@ -96,7 +96,7 @@ function headerFields(){
 return grid(input('date','檢查 / 探訪日期','date'),input('rec','負責職員 / 義工'),input('serial','編號'))
 }
 function routing(){
-return '<div class="servicePick"><div class="row apart"><strong>今次需要哪些服務？<span class="req"> *</span></strong><small>可多選</small></div><div class="serviceButtons">'+services.map((v,i)=>btn(icon(symbols[i],22)+'<span>'+v+'</span><b>'+(has(i)?icon('check',14):'')+'</b>','svc:'+i,has(i)?'chosen':'','aria-pressed="'+has(i)+'"')).join('')+'</div></div>'
+return '<div class="servicePick" role="group" aria-label="服務選擇，至少選一項，可多選"><div class="serviceButtons">'+services.map((v,i)=>btn(icon(symbols[i],22)+'<span>'+v+'</span><b>'+(has(i)?icon('check',14):'')+'</b>','svc:'+i,has(i)?'chosen':'','aria-pressed="'+has(i)+'"')).join('')+'</div></div>'
 }
 function basic(){
 return routing()+quickScan()+
@@ -211,7 +211,7 @@ function form(){
  return '<div class="paper">'+(first?'<div class="formName">'+formTitle+'</div>':'')+
  '<div class="progressHead"><small>'+(first?'登記':names()[here.section])+'</small><small>'+(s.services.length?(currentStep+1)+' / '+steps.length:'請先選擇服務')+'</small></div>'+
  '<div class="meter"><i style="width:'+(s.services.length?(currentStep+1)/steps.length*100:0)+'%"></i></div>'+
- '<div class="row apart stageHeading"><h2>'+here.title+'</h2><small class="reqInfo">* 必填</small></div>'+
+ '<div class="row apart stageHeading"><h2>'+here.title+'</h2><small class="reqInfo">'+(first?'可多選 · ':'')+'* 必填</small></div>'+
  steps.map((p,n)=>'<section class="wizardPane" data-pane="'+n+'" '+(n===currentStep?'':'hidden')+'>'+p.html+'</section>').join('')+'</div>'
 }
 function nav(){
