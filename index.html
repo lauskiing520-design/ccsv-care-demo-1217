@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'self' blob:">
 <title>同行｜長者服務互動示範</title><link rel="icon" href="data:,"></head><body>
 <div id="elder-flow">
-  <div class="ef-tools"></div><div class="safety">本機試用 · 不會上傳證件 <button id="wipe">清除本頁資料</button></div>
+  <div class="ef-tools"></div><div class="safety">證件不會上傳 <button id="draft" data-do="draft">本機草稿</button><button id="wipe">清除本頁資料</button></div>
   <div class="ef-stage viz-dotted-background"><div class="ef-device" aria-label="長者服務工作台"><div class="ef-ui"></div></div></div>
 </div>
 <style>
@@ -255,6 +255,68 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .paper .paperTitle{font-size:16px}
 #elder-flow .paper .partTitle{padding:9px 12px}
 }
+#elder-flow .formName{font-size:14px;color:var(--sub);margin:0 0 13px;line-height:1.4}
+#elder-flow .progressHead{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#elder-flow .progressHead small:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#elder-flow .meter{width:100%;height:4px;background:var(--line);margin:8px 0 16px;border-radius:4px}
+#elder-flow .meter i{display:block;height:100%;border-radius:4px;background:var(--brand)}
+#elder-flow .stageHeading{margin-bottom:14px}
+#elder-flow .wizardPane[hidden]{display:none!important}
+#elder-flow .serviceButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#elder-flow .serviceButtons button{padding:15px 14px;min-height:65px;justify-content:flex-start;text-align:left;gap:12px;border-radius:14px;font-size:16px}
+#elder-flow .serviceButtons button>svg{color:var(--brand)}
+#elder-flow .serviceButtons b{display:grid;place-items:center;border:1px solid var(--line);width:18px;height:18px;flex:none;border-radius:50%;margin-left:auto}
+#elder-flow .serviceButtons .chosen b{border:none;background:var(--brand);color:var(--on)}
+#elder-flow .paper .ocrQuick{display:flex;gap:8px;align-items:center;justify-content:flex-start;border:0;padding:10px 12px;background:var(--base);border-radius:13px}
+#elder-flow .ocrQuick .plain{margin-left:auto}
+#elder-flow .rail .stepLink,#elder-flow .drawer .stepLink{color:var(--sub);margin:1px 0;min-height:40px;padding:8px 9px 8px 39px;width:100%;text-align:left;background:none;border:0;font-size:14px;justify-content:flex-start}
+#elder-flow .rail .activeLink,#elder-flow .drawer .activeLink{font-weight:650;color:var(--brand)}
+#elder-flow .stageIndex{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:13px;flex:none}
+#elder-flow .picked .stageIndex{color:var(--on);background:var(--brand);border:none}
+#elder-flow .rail .navitem{align-items:flex-start;padding:11px 8px;font-size:14px}
+#elder-flow .paper .grid{align-items:end}
+#elder-flow .paper .grid input,#elder-flow .paper .grid select{height:46px}
+#elder-flow .paper .grid label{font-size:15px;color:var(--ink);font-weight:500}
+#elder-flow .paper .grid :is(input,select){font-weight:400}
+#elder-flow .paper .wizardPane>.paperSub:first-child{margin-top:0;padding-top:0;border:none}
+#elder-flow .paper .wizardPane>.block:first-child{margin-top:0}
+#elder-flow .paper .doc{display:grid;grid-template-columns:1fr minmax(105px,auto);gap:10px}
+#elder-flow .paper .doc button{border-color:transparent;background:var(--base)}
+#elder-flow .paper .doc .chosen{background:var(--soft);color:var(--brand)}
+#elder-flow .paper .doc label{min-width:0}
+#elder-flow .paper .doc select{width:100%;font-size:14px}
+#elder-flow .paper .chips button{min-height:44px}
+#elder-flow .paper .chips button[data-do="pick:allow"],#elder-flow .paper .chips button[data-do="pick:want"],#elder-flow .paper .chips button[data-do="pick:follow"]{width:100%}
+#elder-flow .rail{width:clamp(198px,27%,255px)}
+#elder-flow .actions .primary.push{min-width:125px}
+@container(max-width:680px){
+#elder-flow .formName{font-size:13px;margin-bottom:8px}
+#elder-flow .progressHead small:first-child{font-size:12px}
+#elder-flow .stageHeading{margin-bottom:10px}
+#elder-flow .meter{margin:6px 0 10px}
+#elder-flow .pad:has(.paper){padding:13px 15px 24px}
+#elder-flow .serviceButtons{gap:7px;margin-bottom:10px}
+#elder-flow .serviceButtons button{padding:10px 8px;gap:7px;min-height:58px;font-size:14px}
+#elder-flow .serviceButtons button>svg{width:19px}
+#elder-flow .paper .ocrQuick{padding:8px;gap:5px}
+#elder-flow .paper .ocrQuick button{padding:7px 8px}
+#elder-flow .ocrQuick small{font-size:12px}
+#elder-flow .paper .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#elder-flow .paper .grid label{font-size:14px}
+#elder-flow .paper .grid label:has(input[data-key="id"]),#elder-flow .paper .grid label:has(input[data-key="dob"]),#elder-flow .paper .grid label:has(input[data-key="date"]),#elder-flow .paper .grid label:has(input[data-key="sid"]),#elder-flow .paper .grid label:has(input[data-key="sdob"]),#elder-flow .paper .grid label:last-child:nth-child(odd),#elder-flow .paper .grid:has(input[type=number]) label{grid-column:1/-1}
+#elder-flow .actions .primary.push{min-width:0}
+#elder-flow .actions button{flex:auto;padding:8px 9px}
+#elder-flow .drawer .stepLink{min-height:44px}
+}
+@container(max-width:359px){
+#elder-flow .serviceButtons button{font-size:13px;padding:8px 6px}
+#elder-flow .serviceButtons button>svg{display:none}
+#elder-flow .paper .grid{grid-template-columns:1fr}
+#elder-flow .actions button{font-size:13px;padding:8px 4px}
+}
+#elder-flow .reviewGroup{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#elder-flow .reviewGroup summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--brand)}
+#elder-flow .reviewGroup p{margin:0 0 14px;white-space:pre-wrap}
 </style>
 <script src="./ocr/tesseract.min.js"></script>
 <script src="./ocr.js"></script>
