@@ -330,17 +330,6 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
  #elder-flow .identity.mini small{font-size:11px}
  #elder-flow .progressHead small:last-child{font-size:12px}
 }
-#elder-flow .inkEntry{margin-top:16px;display:flex;border:1px dashed var(--line);width:100%;color:var(--brand);flex-wrap:wrap;background:var(--base)}
-#elder-flow .inkEntry.written{border:1px solid var(--line)}
-#elder-flow .inkPreview,#elder-flow #inkPad{width:100%;height:auto;display:block;background-color:#fff;aspect-ratio:1000/580;border:1px solid #c9d5dc;border-radius:10px;touch-action:none}
-#elder-flow .inkPreview{max-height:290px;pointer-events:none}
-#elder-flow #inkPad{background-image:linear-gradient(to bottom,transparent 98%,#dae4ec 98%);background-size:100% 20%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
-#elder-flow .inkHint{margin:4px 0 12px;font-size:14px;color:var(--sub)}
-#elder-flow .inkDrawer{width:min(760px,100%);max-height:98%;overscroll-behavior:contain}
-#elder-flow .inkTools{gap:6px;flex-wrap:nowrap}
-#elder-flow .inkTools button{padding:8px 12px}
-@container(max-width:480px){#elder-flow .inkDrawer{padding:14px 12px 22px}}
-@media(max-height:520px){#elder-flow #inkPad{margin:auto;width:min(100%,calc((100dvh - 178px)*1.72))}#elder-flow .inkDrawer{padding:8px 12px}#elder-flow .inkHint{display:none}}
 #elder-flow .paper .visitDate{display:block;margin:22px 0;font-size:15px;font-weight:500;color:var(--ink)}
 #elder-flow #visitDay{width:100%;height:48px;margin-top:8px;text-align:left;color:var(--ink);background:var(--paper);font-size:16px}
 #elder-flow .scanStart{padding-top:18px;border-top:1px solid var(--line)}
@@ -349,18 +338,6 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .scanStart .row{margin-top:3px}
 #elder-flow .scanStart small{font-size:13px}
 #elder-flow .paper .wizardPane[data-pane="0"]{max-width:700px;margin:0 auto}
-#elder-flow .penField{position:relative;min-width:0}
-#elder-flow .paper .penField input{height:46px;padding-right:45px}
-#elder-flow .paper .penField textarea{padding-right:46px;min-height:86px;display:block}
-#elder-flow .paper .fieldPen{position:absolute;right:1px;bottom:1px;width:42px;min-height:44px;height:44px;background:transparent;border:0;padding:0;color:var(--brand);border-radius:8px}
-#elder-flow .paper .fieldPen:hover,#elder-flow .fieldPen.saved{background:var(--soft)}
-#elder-flow .paper .fieldPen.saved:after{content:"";position:absolute;right:5px;top:5px;background:var(--brand);border-radius:50%;width:6px;height:6px}
-#elder-flow .paper .longText .fieldPen{top:30px;bottom:auto}
-#elder-flow .paper .penField .strokeThumb{pointer-events:none;position:absolute;left:5px;right:46px;bottom:4px;height:38px}
-#elder-flow .penField .strokeThumb svg{border:0;width:100%;height:100%}
-#elder-flow .paper .longText .strokeThumb{height:66px}
-#elder-flow .penField:has(:focus,:is(input,textarea):not(:placeholder-shown)) .strokeThumb{display:none}
-#elder-flow .paper .block+.penField{margin-top:12px}
 #elder-flow .bankChoice{margin-top:6px;min-height:46px;width:100%;padding:9px 10px;justify-content:space-between;text-align:left;font-size:15px}
 #elder-flow .bankChoice svg{flex:none}
 #elder-flow .bankControl{font-size:15px;min-width:0}
@@ -380,27 +357,37 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .signArea.filled span,#elder-flow .signArea.filled::after{display:none}
 @container(max-width:900px){#elder-flow .signPair{grid-template-columns:1fr;gap:8px}}
 @container(max-width:680px){
- #elder-flow .paper .grid>.penField:last-child:nth-child(odd),#elder-flow .paper .grid:has(input[type=number])>.penField,#elder-flow .grid:has(.bankControl)>*{grid-column:1/-1}
+ #elder-flow .grid:has(.bankControl)>*{grid-column:1/-1}
  #elder-flow .signPair{margin:10px 0}
 }
 #elder-flow .progressCount{display:flex;align-items:center;gap:14px;flex-shrink:0}
 #elder-flow .progressCount .reqInfo{float:none;margin:0;font-size:12px}
-#elder-flow .stageHeading h2{font-size:20px;line-height:1.4;letter-spacing:0;text-wrap:balance;word-break:normal}
+#elder-flow .stageHeading h2{font-size:23px;font-weight:750;line-height:1.4;letter-spacing:0;text-wrap:balance;word-break:normal}
 #elder-flow .stageHeading{gap:6px;margin-bottom:14px}
-#elder-flow .paper .paperLabel,#elder-flow .paper .paperSub{font-size:16px;line-height:1.45}
-#elder-flow .paper .paperLabel{font-size:15px;font-weight:500}
-#elder-flow .paper .multiGroup .paperLabel{font-size:16px;font-weight:600;display:flex;align-items:baseline;gap:6px;margin:0 0 10px}
+#elder-flow .paper{--section-size:19px;--field-size:16px;--option-size:15px;--help-size:14px}
+#elder-flow .paper .paperSub,#elder-flow .paper .multiGroup .paperLabel{font-size:var(--section-size);color:var(--brand);line-height:1.45;font-weight:700;letter-spacing:.01em}
+#elder-flow .paper .paperSub{margin:26px 0 14px;padding-top:19px}
+#elder-flow .paper .paperLabel,#elder-flow .paper .grid label,#elder-flow .paper .wizardPane>label,#elder-flow .paper .block>label,#elder-flow .paper .visitDate,#elder-flow .signaturePanel strong{font-size:var(--field-size);font-weight:600;line-height:1.5;color:var(--ink)}
+#elder-flow .paper .paperHint,#elder-flow .paper .block .hint,#elder-flow .paper .reqInfo{font-size:var(--help-size);font-weight:400}
+#elder-flow .paper .wizardPane :is(input,textarea,select):not([type="checkbox"]){font-size:16px;font-weight:400;line-height:1.45}
+#elder-flow .paper textarea{min-height:88px;display:block}
+#elder-flow .paper .req{font-size:13px;font-weight:500}
+#elder-flow .paper .sharedTitle .paperSub{margin:0;padding:0;border:none}
+#elder-flow .paper .sharedTitle .reuse{font-size:14px;font-weight:500}
+#elder-flow .paper .chips button,#elder-flow .paper .doc button{font-size:var(--option-size);font-weight:400}
+#elder-flow .paper .chips button.chosen{font-weight:600}
+#elder-flow .paper .multiGroup .paperLabel{display:flex;align-items:baseline;gap:6px;margin:0 0 10px}
 #elder-flow .multiGroup .paperLabel small{order:3;margin-left:auto;font-size:13px;white-space:nowrap}
 #elder-flow .paper .wizardPane .multiGroup:not(:first-child),#elder-flow .sharedTitle{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}
 #elder-flow .paper .wizardPane .multiGroup:first-child{margin-top:0}
-#elder-flow .paper .chips button{font-size:15px;line-height:1.45;padding:9px 13px}
+#elder-flow .paper .chips button{line-height:1.45;padding:9px 13px}
 #elder-flow .sharedTitle{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding-top:7px}
 #elder-flow .sharedTitle .paperSub{margin:0;padding:0;border:0}
 #elder-flow .sharedTitle .reuse{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;color:var(--brand);cursor:pointer;white-space:nowrap}
 #elder-flow .paper .reuse input[type=checkbox]{padding:0;appearance:auto;accent-color:var(--brand);height:18px;min-height:18px;width:18px;margin:0}
 #elder-flow .sharedTitle+.grid{margin-top:5px}
 #elder-flow .linkedContact{font-size:15px;background:var(--base);padding:12px;border-radius:10px;overflow-wrap:anywhere}
-#elder-flow .customChoice .penField{margin-top:10px}
+#elder-flow .customChoice label+label{margin-top:10px}
 #elder-flow .grid:has(>.customChoice){align-items:start}
 #elder-flow .paper .benefitGroup .chips{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #elder-flow .paper .benefitGroup .chips button{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;width:100%;font-size:16px}
@@ -413,8 +400,10 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .levelRow .chips{display:grid;grid-template-columns:1fr 1fr;flex:1}
 #elder-flow .paper .levelRow button{justify-content:center;padding:8px}
 @container(max-width:680px){
- #elder-flow .stageHeading h2{font-size:clamp(16px,4.4cqw,18px);line-height:1.45}
- #elder-flow .paper .paperSub,#elder-flow .paper .multiGroup .paperLabel{font-size:15.5px}
+ #elder-flow .stageHeading h2{font-size:clamp(18px,4.9cqw,21px);line-height:1.4}
+ #elder-flow .paper{--section-size:17px;--field-size:15px;--option-size:14px;--help-size:13px}
+ #elder-flow .paper .paperSub{margin:22px 0 12px;padding-top:16px}
+ #elder-flow .paper .stageHeading{margin-bottom:16px}
  #elder-flow .paper .chips button{padding:9px 10px;font-size:14px}
  #elder-flow .paper .benefitGroup .chips button{font-size:15px;padding:12px;gap:10px}
  #elder-flow .benefitText small{font-size:13px}
@@ -422,7 +411,7 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
  #elder-flow .progressHead small{font-size:12px;line-height:1.4}
  #elder-flow .progressCount{gap:10px}
  #elder-flow .paper .sharedTitle .reuse{font-size:13px}
- #elder-flow .paper .paperLabel{font-size:15px}
+
 }
 </style>
 <script src="./ocr/tesseract.min.js"></script>
