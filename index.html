@@ -286,7 +286,7 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .paper .doc label{min-width:0}
 #elder-flow .paper .doc select{width:100%;font-size:14px}
 #elder-flow .paper .chips button{min-height:44px}
-#elder-flow .paper .chips button[data-do="pick:allow"],#elder-flow .paper .chips button[data-do="pick:want"],#elder-flow .paper .chips button[data-do="pick:follow"]{width:100%}
+#elder-flow .paper .chips button[data-do="pick:want"],#elder-flow .paper .chips button[data-do="pick:follow"]{width:100%}
 #elder-flow .rail{width:clamp(198px,27%,255px)}
 #elder-flow .actions .primary.push{min-width:125px}
 @container(max-width:680px){
@@ -317,6 +317,34 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .reviewGroup{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #elder-flow .reviewGroup summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--brand)}
 #elder-flow .reviewGroup p{margin:0 0 14px;white-space:pre-wrap}
+#elder-flow .registration{border:0;border-radius:7px;color:var(--brand);font-size:14px;min-height:40px;padding:4px 0;gap:5px;background:transparent}
+#elder-flow .registration:hover{background:var(--soft)}
+#elder-flow .regMeta{display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:6px 18px;padding:12px 0;font-size:14px}
+#elder-flow .paper output{height:46px;display:flex;align-items:center;color:var(--ink);font-weight:500;font-size:16px;margin-top:6px}
+#elder-flow .paperSub .req{font-weight:400;font-size:13px;margin-left:4px}
+#elder-flow .identity strong{overflow-wrap:anywhere}
+#elder-flow .identity.mini small{flex:none}
+@container(max-width:400px){
+ #elder-flow .registration{font-size:13px;gap:4px}
+ #elder-flow .identity.mini strong{font-size:13px}
+ #elder-flow .progressHead{gap:5px}
+}
+@container(max-width:355px){
+ #elder-flow .registration svg{display:none}
+ #elder-flow .identity.mini small{font-size:11px}
+ #elder-flow .progressHead small:last-child{font-size:12px}
+}
+#elder-flow .inkEntry{margin-top:16px;display:flex;border:1px dashed var(--line);width:100%;color:var(--brand);flex-wrap:wrap;background:var(--base)}
+#elder-flow .inkEntry.written{border:1px solid var(--line)}
+#elder-flow .inkPreview,#elder-flow #inkPad{width:100%;height:auto;display:block;background-color:#fff;aspect-ratio:1000/580;border:1px solid #c9d5dc;border-radius:10px;touch-action:none}
+#elder-flow .inkPreview{max-height:290px;pointer-events:none}
+#elder-flow #inkPad{background-image:linear-gradient(to bottom,transparent 98%,#dae4ec 98%);background-size:100% 20%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#elder-flow .inkHint{margin:4px 0 12px;font-size:14px;color:var(--sub)}
+#elder-flow .inkDrawer{width:min(760px,100%);max-height:98%;overscroll-behavior:contain}
+#elder-flow .inkTools{gap:6px;flex-wrap:nowrap}
+#elder-flow .inkTools button{padding:8px 12px}
+@container(max-width:480px){#elder-flow .inkDrawer{padding:14px 12px 22px}}
+@media(max-height:520px){#elder-flow #inkPad{margin:auto;width:min(100%,calc((100dvh - 178px)*1.72))}#elder-flow .inkDrawer{padding:8px 12px}#elder-flow .inkHint{display:none}}
 </style>
 <script src="./ocr/tesseract.min.js"></script>
 <script src="./ocr.js"></script>
