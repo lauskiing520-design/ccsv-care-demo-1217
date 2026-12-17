@@ -209,7 +209,37 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .ocrQuick{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #elder-flow .ocrQuick button{font-size:14px}
 #elder-flow .safety button{font-size:13px;color:var(--brand);padding:3px 8px;background:none;border:none;text-decoration:underline;min-height:32px}
-@media(max-width:600px){#elder-flow .ocrQuick{gap:4px}#elder-flow .ocrQuick small{font-size:12px}#elder-flow .safety{font-size:12px}}</style>
+@media(max-width:600px){#elder-flow .ocrQuick{gap:4px}#elder-flow .ocrQuick small{font-size:12px}#elder-flow .safety{font-size:12px}}#elder-flow .paperTitle{font-size:19px;text-align:center;line-height:1.5;margin:6px auto;letter-spacing:0}
+#elder-flow .paperTitle+.paperTitle{margin-top:6px}
+#elder-flow .paperSub{margin:24px 0 10px;padding-top:15px;border-top:1px solid var(--line);font-size:16px}
+#elder-flow .paperHint{margin:8px 0 12px;font-size:14px;color:var(--sub);line-height:1.6}
+#elder-flow .paperLabel{font-weight:600;margin:0 0 8px}
+#elder-flow .total{padding:12px;background:var(--base);align-self:end;border-radius:10px}
+#elder-flow .orig{padding-top:18px;margin-bottom:16px}
+#elder-flow .partTitle{background:var(--soft);color:var(--brand);padding:12px 15px;border-radius:10px;font-size:17px}
+#elder-flow .paper .chips button,#elder-flow .paper .doc button{white-space:normal;text-align:left;line-height:1.55;justify-content:flex-start;max-width:100%;overflow-wrap:anywhere}
+#elder-flow .paper .doc button{flex:1 1 190px}
+#elder-flow .paper .doc label{margin-left:auto}
+#elder-flow .paper .chips+label{margin-top:10px}
+#elder-flow .paper .block+label{margin-top:12px}
+#elder-flow .paperConsent{padding:15px;background:var(--base);font-size:15px;line-height:1.8;margin-top:22px;border-radius:12px}
+#elder-flow .rail .navitem{line-height:1.55;letter-spacing:0}
+#elder-flow .books{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 14px}
+#elder-flow .books button{font-size:14px;padding:8px 10px}
+#elder-flow .paper :is(input,select,textarea){min-width:0;max-width:100%}
+#elder-flow .paper label{overflow-wrap:anywhere}
+@container(max-width:620px){#elder-flow .books{display:grid;grid-template-columns:1fr 1fr}
+#elder-flow .paperTitle{font-size:17px}
+#elder-flow .partTitle{font-size:16px}
+#elder-flow .paper .grid{grid-template-columns:1fr}
+#elder-flow .pad:has(.paper){padding:10px 12px 22px}
+#elder-flow .paper .doc button{font-size:14px}
+#elder-flow .paper .doc label{margin-left:0}
+#elder-flow .paper input[type=date],#elder-flow .paper input[type=month]{appearance:none}
+}
+#elder-flow .paperColumns,#elder-flow .continueID{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
+#elder-flow .paperColumns{border-bottom:1px solid var(--line);padding-bottom:9px}
+</style>
 <script src="./ocr/tesseract.min.js"></script>
 <script src="./ocr.js"></script>
 <script src="./app.js"></script>

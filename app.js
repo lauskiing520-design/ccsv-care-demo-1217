@@ -7,15 +7,149 @@ const btn=(label,a,c='',attr='')=>`<button type="button" data-do="${a}" class="c
 const logo=`<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="11" fill="var(--brand)"/><g fill="var(--on)"><circle cx="18" cy="10" r="4"/><path d="M6 14Q17 14 17 28Q6 27 6 14M30 14Q19 14 19 28Q30 27 30 14"/></g></svg>`
 const portrait=`<svg width="45" height="45" viewBox="0 0 60 60" aria-hidden="true"><clipPath id="ef-portrait"><circle cx="30" cy="30" r="30"/></clipPath><g clip-path="url(#ef-portrait)"><path fill="#f7e3bd" d="M0 0h60v60H0z"/><circle cx="39" cy="12" r="10" fill="#97a8af"/><circle cx="30" cy="26" r="20" fill="#9eafb8"/><path fill="#32837e" d="M5 64q2-20 25-20t25 20"/><path fill="#fac99e" d="M24 41h12v5q-6 11-12 0z"/><rect x="11" y="27" width="38" height="9" rx="5" fill="#f4b991"/><rect x="15" y="12" width="30" height="34" rx="14" fill="#ffd4ad"/><path fill="#d6e0e1" d="M12 26Q10 6 29 6T48 27Q35 24 30 14Q25 24 12 26"/><g stroke="#45474b" fill="none" stroke-width="1.4"><circle cx="23" cy="30" r="5.6"/><circle cx="37" cy="30" r="5.6"/><path d="M29 30h2m-5 8q4 4 8 0"/></g><g fill="#45474b"><circle cx="23" cy="30" r="1.4"/><circle cx="37" cy="30" r="1.4"/></g></g></svg>`
 const services=['眼科檢查','內地就醫','CCSV 社區券','長生津'], symbols=['eye','hospital','hand-heart','wallet'], staff=['Karen 陳','阿樂','May 林','何姑娘'], verbs=[['安排眼科覆診','聯絡長者覆核檢查結果','安排手術評估'],['安排參觀團','預約內地眼科就診','確認陪同安排'],['轉介社工安排統一評估','聯絡現有社工遞交申請','跟進服務券申請'],['補齊銀行文件','協助填寫及遞交 SSA-1','查詢申請進度']]
-const names=['辦理項目','身份及聯絡','家庭及住址','眼科檢查','內地就醫','津貼及銀行','統一評估','照顧需要','入息及資產','文件核對','聲明及簽署'],icons=['list-checks','contact','house','eye','hospital','landmark','clipboard-list','hand-heart','calculator','files','pen-line']
 const day=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 const idSample={name:'陳美蘭',eng:'CHAN MEI LAN',sex:'女',dob:'1948-04-16',id:'DEMO •••• (8)'}
 function initial(blank){
-return {num:blank?'018':'017',services:blank?[]:[0,2,3],sec:blank?0:7,view:0,offline:false,seen:blank?[]:[0,1,2,3,5,6],f:{date:day(),rec:staff[0],source:'社區活動',...(blank?{}:{...idSample,mobile:'6XXX 8123',address:'九龍・示範邨',live:'與家人同住',count:'2',house:'公屋',marry:'喪偶',contact:'陳小姐',relation:'女兒',tel:'9XXX 7035',sym:['視力模糊'],left:'0.4',right:'0.6',screen:'懷疑白內障',side:'左眼',advice:'進一步檢查',allow:['高齡津貼'],assess:'未做過',worker:'沒有',wait:['沒有'],walk:'拐杖／助行架',help:['沐浴','煮食／買餸'],carer:'子女',want:['家居照顧'],doc0:'已收副本',doc3:'待補',doc4:'待補',doc5:'已核對',handoff:'下午致電女兒，確認上門時間。'})},jobs:{},sent:false,queue:false,who:'',opened:-1,signed:{},audit:[]}}
+return {num:blank?'018':'017',services:blank?[]:[0,2,3],sec:0,paper:0,view:0,offline:false,seen:[],f:{serial:blank?'018':'017',date:day(),rec:staff[0],source:'社區活動',...(blank?{}:{...idSample,mobile:'6XXX 8123',address:'九龍・示範邨',live:'與家人同住',count:'2',house:'公屋',marry:'喪偶',contact:'陳小姐',relation:'女兒',tel:'9XXX 7035',sym:['視力模糊'],left:'0.4',right:'0.6',screen:'懷疑白內障',side:'左眼',advice:'進一步檢查',allow:['高齡津貼'],assess:'未做過',worker:'沒有',wait:['沒有'],walk:'拐杖／助行架',help:['沐浴','煮食／買餸'],carer:'子女',want:['家居照顧'],follow:['轉介統一評估及申請 CCSV'],doc0:'已收副本',doc3:'待補',doc4:'待補',doc5:'已核對',handoff:'下午致電女兒，確認上門時間。'})},jobs:{},sent:false,queue:false,who:'',opened:-1,signed:{},audit:[]}}
 let s=initial(false),phone=window.innerWidth<700,modal='',msg='',timer,errors='',drafts={},which='demo'
-const has=i=>s.services.includes(i), active=()=>[0,1,2,...(has(0)?[3]:[]),...(has(1)?[4]:[]),...(has(2)||has(3)?[5]:[]),...(has(2)?[6,7]:[]),...(has(2)||has(3)?[8]:[]),9,10]
-const docs=()=>['長者身份證',s.f.marry==='已婚'?'配偶身份證':null,has(1)?'回鄉證':null,'住址證明（近三個月）',has(3)?'銀行存摺首頁':null,has(0)?'眼科覆診紙':null,has(3)||has(2)?'近三個月銀行月結單':null,has(2)?'醫療報告':null]
-const missing=()=>docs().filter((v,i)=>v&&s.f['doc'+i]==='待補')
+// One record, three paper layouts. Original section order is independent of task routing.
+const titles=['長者眼科檢查及 CCSV / 長生津 通用申請資料表','長者家訪：CCSV（社區照顧服務券）及 長生津 通用申請資料表']
+const mode=()=>s.paper||0,eye=()=>mode()<=1,allForms=()=>mode()===0
+const heads=[
+['一、長者基本資料（眼科活動、CCSV 及 長生津 共同必填）','二、眼科檢查記錄 及 內地醫院參觀 / 就診意向','三、現領津貼及銀行資料（長生津 必填 / 決定 CCSV 資助級別）','四、CCSV（長者社區照顧服務券）專用評估資料（僅申請 CCSV 必填）','五、入息及資產申報（長生津 必填 / CCSV 共同付款級別評級用）','六、文件核對、跟進事項及私隱條款簽署'],
+['一、申請人基本資料（CCSV 及 長生津 共同必填）','二、現領津貼及銀行資料（長生津 必填 / 決定 CCSV 資助級別）','三、入息及資產申報（長生津 必填 / CCSV 共同付款級別評級用）','四、CCSV 專用申請條件及評估資料（僅申請 CCSV 必填）','五、文件核對及跟進事項（義工 / 職員填寫）'],
+['一、申請人基本資料（CCSV 及 長生津 共同必填）','二、現領津貼及銀行資料（長生津 必填 / 決定 CCSV 資助級別）','三、CCSV 專用申請條件及評估資料（僅申請 CCSV 必填）','四、入息及資產申報（長生津 必填 / CCSV 共同付款級別評級用）','五、文件核對及跟進事項（義工 / 職員填寫）','六、個人資料收集聲明及申請人簽署（私隱條款同意書）']]
+const names=()=>heads[Math.max(0,mode()-1)]
+const active=()=>names().map((_,n)=>n)
+const has=i=>s.services.includes(i)
+function bookTabs(){
+return '<div class="books">'+['整合填寫','眼科版','家訪雙面版','家訪單面版'].map((x,i)=>btn(x,'paper:'+i,i===mode()?'chosen':'','aria-pressed="'+(i===mode())+'"')).join('')+'</div>'
+}
+const tip=t=>'<p class="paperHint">'+t+'</p>'
+const sub=t=>'<h3 class="paperSub">'+t+'</h3>'
+function row(k,label,options,multi=false){
+return '<div class="block">'+(label?'<div class="paperLabel">'+label+'</div>':'')+'<div class="chips">'+options.map(raw=>{
+ const [v,txt]=Array.isArray(raw)?raw:[raw,raw]
+ const on=multi?(get(k)||[]).includes(v):get(k)===v
+ return btn((on?'☑ ':'☐ ')+txt,'pick:'+k,on?'chosen':'','aria-pressed="'+on+'" data-val="'+esc(v)+'" data-multi="'+Number(multi)+'"')
+}).join('')+'</div></div>'
+}
+function headerFields(){
+const h=eye()
+return grid(input('date',h?'檢查 / 探訪日期':'探訪日期','date'),input('rec',h?'負責職員 / 義工':'負責義工 / 職員'),input('serial',h?'編號':'個案編號'))
+}
+function basic(){
+const h=eye(),a=allForms()
+return '<div class="paperColumns">項目　填寫內容　備註 / 核對重點</div>'+
+grid(input('name','中文姓名'),input('eng','英文姓名'))+tip('必須與香港身份證完全一致')+
+row('sex','性別 / 出生日期',['男','女'])+
+grid(input('dob','出生日期','date'),'<div class="total" id="ef-age">'+(age()||'（　歲）')+'</div>')+tip('長生津需滿 65 歲；CCSV 需滿 60 歲')+
+'<div class="block">'+input('id','香港身份證號碼')+'</div>'+tip('長生津需居港滿 7 年及申請前連續居港 1 年')+
+(h?row('pass','有效回鄉證狀況',[['有效','有'],'沒有','已過期'])+input('expiry','有效期至','month')+tip('跨境參觀 / 內地醫院就診必備證件'):'')+
+sub('聯絡電話')+grid(input('home','住宅','tel'),input('mobile','手提','tel'))+tip('請填寫最容易聯絡到長者的電話')+
+'<div class="block">'+input('address','居住地址')+'</div>'+tip('需與水電煤 / 銀行月結單住址證明一致')+
+row('live','居住狀況',['獨居','兩老同住','與家人同住'])+input('count','共（人）','number')+
+row('house','',['公屋','居屋',['私人樓宇',mode()===1?'私樓':'私人樓宇'],['劏房／板間房',mode()===1?'劏房':'劏房 / 板間房']])+
+tip('影響服務編配及家庭入息計算')+
+row('marry','婚姻狀況',['單身 / 未婚','已婚','喪偶','離婚 / 分居'])+tip('長生津按「單身」或「夫婦」合併計算入息資產')+
+sub('配偶資料（如已婚）')+grid(input('spouse','姓名'),input('sid','身份證'),input('sdob','出生日期','date'),(!h||a)?input('spouseAge','（歲）','number'):'')+tip(mode()===1?'配偶未滿 65 歲仍須申報配偶資料':'即使配偶未滿 65 歲，申請長生津仍須申報配偶資料')+
+sub(h?'第二聯絡人 / 家屬':'緊急聯絡人 / 代理人')+grid(input(h?'contact':'proxy','姓名'),input(h?'relation':'proxyRelation','關係'),input(h?'tel':'proxyTel','電話','tel'))+
+(h?tip('陪同跨境參觀 / 就診或代辦申請聯絡用'):'')+
+(a?sub('緊急聯絡人 / 代理人')+grid(input('proxy','姓名'),input('proxyRelation','關係'),input('proxyTel','電話','tel'))+btn('沿用第二聯絡人','sameContact','pill block'):'')+
+(!h||a?tip('如長者認知有缺損，須由受委人代辦'):'')
+}
+function vision(){
+return row('sym','1. 眼部不適症狀（可多選）',['沒有明顯不適',['視力模糊','視力模糊 / 起霧'],'畏光 / 眩光','眼乾 / 流眼水','眼痛 / 痕癢','飛蚊 / 黑影','其他不適'],true)+input('other','其他不適')+
+sub('2. 既往眼疾及手術史')+row('history','曾否確診白內障？',['沒有','有'])+row('historySide','',['左眼','右眼','雙眼'])+
+row('surgery','是否已做白內障手術？',['未做','已做'])+grid(input('surgerySide','眼'),input('year','年'))+
+row('ill','其他眼疾 / 病史',['青光眼','黃斑病變','高血壓','糖尿病（糖尿眼風險）'],true)+input('hawait','醫管局眼科排期（年）')+
+sub('3. 現場初步眼科檢查結果')+grid(input('left','視力測試：左眼'),input('right','右眼'))+
+row('screen','白內障篩查',['正常','懷疑白內障'])+row('side','',['左眼','右眼','雙眼'])+
+row('advice','檢查建議',['定期觀察',['進一步檢查','建議進一步詳細檢查 / 手術評估']])+note('eyeNote','備註')+
+sub('4. 內地醫院參觀或就診意向')+row('visit','參與意向',['願意參加「內地醫院參觀團」','願意前往「內地醫院就診 / 手術」','兩者皆有興趣','暫不考慮'])+
+row('escort','陪同安排',['可自行前往','需義工協助','需家屬陪同'])+grid(input('companion','陪同人姓名'),input('cphone','電話','tel'))
+}
+function benefit(){
+const h=mode()===1
+const labels=h?[
+'沒有領取任何津貼（→ 符合年齡及經濟條件可申請長生津）','高齡津貼（生果金）（→ 合資格可轉申請長生津）','長者生活津貼（長生津）（→ 申請 CCSV 可獲最高資助級別）','綜援（CSSA）（→ 申請 CCSV 可獲最高資助級別）','傷殘津貼']:[
+'沒有領取任何津貼（→ 符合年齡及經濟條件可同時申請長生津）','高齡津貼（生果金）（→ 不可與長生津兼領，合資格可轉申請長生津）','長者生活津貼（長生津）（→ 申請 CCSV 可自動獲最高資助級別，免入息審查）','綜援（CSSA）（→ 不可申請長生津，申請 CCSV 可自動獲最高資助級別）','傷殘津貼']
+return row('allow',h?'現正領取津貼（可多選）':'現正領取社會保障津貼（可多選）',['沒有','高齡津貼','長者生活津貼','綜援','傷殘津貼'].map((v,i)=>[v,labels[i]]),true)+row('disability','',['普通','高額'])+tip('（→ 不可與長生津兼領）')+
+sub(h?'長者個人銀行戶口（長生津必填）':'長者個人銀行戶口資料（申請長生津發放津貼必填，不能用聯名戶口）')+
+grid(input('bank','銀行名稱'),input('account','戶口號碼'))+(h?tip('必須為個人戶口，不可用聯名戶口'):'')
+}
+function assess(){
+ const h=mode()===1
+ const carer=()=>row('carer',h?'照顧者':'現有主要照顧者',[['沒有','無（獨居）'],'配偶','子女','外傭'])+input('carerage','配偶（歲）','number')
+ const help=()=>row('help','自理困難（可多選）',['沐浴','穿衣','如廁','進食',['煮食／買餸','煮食 / 買餸'],['認知／健忘','認知 / 健忘']],true)
+ return sub(h?'1. 社署統一評估及跟進社工':'1. 社署「安老服務統一評估」及輪候狀況')+
+ row('assess',h?'社署「統一評估」':'是否已做過社署「統一評估」？',[['未做過',h?'未做過（需轉介社工安排）':'未做過（需轉介社工安排評估）'],'已做過'])+
+ input('assessdate','評估日期','month')+
+ row('wait',h?'輪候':'目前輪候資助長期護理服務',[...(h?[]:['沒有']),['日間護理中心',h?'日間中心':'日間護理中心'],['家居照顧服務',h?'家居照顧':'家居照顧服務'],['護理安老院／護養院',h?'院舍':'護理安老院 / 護養院']],true)+
+ row('worker',h?'現有跟進社工':'是否有跟進社工？',['沒有','有'])+grid(input('workername','姓名'),input('agency','機構 / 醫院'),input('workerphone','電話','tel'))+
+ sub(h?'2. 行動及自理能力（轉介評估參考）':'2. 身體狀況及自理能力（供轉介統一評估用）')+
+ row('walk','行動能力',['自行步行',['拐杖／助行架',h?'拐杖 / 助行架':'需用拐杖 / 助行架'],['輪椅',h?'輪椅':'需坐輪椅'],['長期臥床',h?'臥床':'長期臥床']])+
+ (h?carer()+help():help()+carer())+
+ row('want',h?'3. 期望使用 CCSV 服務模式':'3. 期望使用 CCSV 服務模式（可多選）',[
+ ['家居照顧','家居照顧服務（上門護理、復康、沐浴、送飯、清潔）'],
+ ['日間護理',h?'日間護理中心（中心照顧、膳食接送）':'日間護理中心服務（中心照顧、訓練、膳食接送）'],
+ ['混合模式','混合模式（日間中心 + 家居上門服務）'],
+ ['輔助科技租借',h?'輔助科技產品租借（輪椅、護理床、感應器等）':'輔助科技產品租借（輪椅、護理床、防跌感應器等）']],true)
+}
+function finance(){
+const h=mode()===1
+return (!h?tip('註：申請「長生津」只計長者個人 / 夫婦；申請「CCSV」計同住核心家庭成員。如已領取綜援或長生津，申請 CCSV 可豁免審查。'):'')+
+sub(h?'1. 同住核心家庭（僅 CCSV 需填）':'1. 同住核心家庭成員資料（僅申請 CCSV 需填，包括配偶及未婚子女）')+
+grid(input('family',h?'同住核心家庭成員總數（連申請人，包括配偶及未婚子女）：人':'同住核心家庭成員總數（連申請人）：人','number'),input('members','成員姓名及關係'))+
+sub(h?'2. 每月總入息（個人 / 夫婦合計）':'2. 每月總入息（長者個人 / 夫婦合計）')+
+grid(input('income','工作 / 退休金 / 長俸：HK$','number'),input('rent','租金 / 年金 / 其他：HK$','number'))+
+'<div class="total block">'+(h?'總入息':'每月總入息')+'：<strong id="ef-income">'+amount(['income','rent'])+'</strong></div>'+
+tip('註：子女家用、政府津貼一般不計入長生津入息'+(h?'；已領綜援或長生津申請 CCSV 可豁免此項':''))+
+sub(h?'3. 總資產淨值（個人 / 夫婦合計）':'3. 總資產淨值（長者個人 / 夫婦合計）')+
+grid(input('savings','銀行存款 / 定期：HK$','number'),input('stocks','股票 / 基金 / 保險現金價值：HK$','number'),input('houseval','非自住物業：HK$','number'))+
+'<div class="total block">'+(h?'總資產合計：約 ':'總資產：')+'<strong id="ef-total">'+amount(['savings','stocks','houseval'])+'</strong></div>'+tip('註：自住物業及自用骨灰龕位一般獲豁免計算')
+}
+const paperDocs=[
+['香港身份證','回鄉證','住址證明（近 3 個月）','個人銀行存摺首頁','近 3 個月結餘','眼科覆診紙'],
+['長者（及配偶）香港身份證副本','住址證明（最近三個月水電煤 / 銀行月結單）','長者個人銀行存摺首頁 / 月結單副本（長生津必填）','最近三個月銀行結餘紀錄','醫療報告 / 覆診紙']]
+const docKeys=[[0,2,3,4,6,5],[8,3,4,6,7]]
+const actions=[
+['安排內地醫院參觀團','安排內地醫院眼科就診','協助申請長生津','轉介統一評估及申請 CCSV'],
+['協助填寫並遞交「長者生活津貼（長生津）」申請表（SSA-1）','轉介地區長者中心（DE/NEC）或綜合家庭服務中心（IFSC）社工進行「統一評估」及申請 CCSV','聯絡現有跟進社工遞交 CCSV 申請表']]
+const docs=()=>['香港身份證','配偶身份證','回鄉證','住址證明','個人銀行存摺首頁','眼科覆診紙','近三個月銀行結餘紀錄','醫療報告 / 覆診紙','長者（及配偶）香港身份證副本']
+const missing=()=>docs().filter((v,i)=>s.f['doc'+i]==='待補')
+function paperwork(){
+ const h=eye(),combo=allForms()
+ const list=h?[...paperDocs[0]]:[...paperDocs[1]]
+ if(combo){list[2]=paperDocs[1][1];list[3]=paperDocs[1][2];list[4]=paperDocs[1][3];list.push(paperDocs[1][0],paperDocs[1][4])}
+ const ids=h?[...docKeys[0]]:[...docKeys[1]]
+ if(combo)ids.push(8,7)
+ const a=combo?[...actions[0],...actions[1]]:actions[h?0:1]
+ return sub(mode()===1?'已核對 / 收集副本':'現場已核對 / 收集副本文件')+
+ list.map((v,j)=>{const n=ids[j],k='doc'+n,checked=['已收副本','已核對'].includes(get(k));return '<div class="doc">'+btn((checked?'☑ ':'☐ ')+v,'checkdoc:'+n,checked?'chosen':'','aria-pressed="'+checked+'"')+select(k,'',['未核對','已核對','已收副本','待補','不適用'])+'</div>'}).join('')+
+ row('follow','下一步跟進行動',a,true)+note('docNote',mode()===2?'其他備註':'備註')
+}
+const consentEye='【個人資料收集及私隱聲明】本人明白及同意上述個人、健康檢查及家庭資料，僅用於眼科跟進、內地醫院參觀 / 就診安排，以及協助評估及申請「CCSV」、「長生津」及相關社福服務，並授權機構將有關資料轉交相關醫療機構、社會福利署及跟進社工跟進。本人確認以上填報資料均屬實確無訛。'
+const consentHome='【個人資料收集及私隱聲明】本人明白上述所提供之個人及家庭資料，僅用於協助本人評估及申請「長者社區照顧服務券（CCSV）」及「長者生活津貼（長生津）」及相關社福支援服務，並授權負責職員 / 義工將有關資料轉交社會福利署及相關跟進社工 / 服務機構作轉介及跟進用途。本人確認以上填報資料均屬實確無訛。'
+function signPart(home){
+ const offset=home?2:0
+ return '<div class="paperConsent">'+(home?consentHome:consentEye)+'</div>'+
+ grid(btn((home?'申請人 / 受委人簽署':'申請人 / 受委人簽署')+(s.signed[offset]?' · 已試簽':''),'sign:'+offset,'full'),input(home?'signdateHome':'signdate','簽署日期','date'),
+ input(home?'relationHome':'signrelation',home?'如由受委人 / 家屬代簽，請註明關係':'如由家屬 / 受委人代簽，請註明關係'),
+ btn('見證職員 / 義工簽署'+(s.signed[offset+1]?' · 已試簽':''),'sign:'+(offset+1),'full'))+
+ tip('只供試用，請畫測試記號，並非正式簽署。')
+}
+function closing(){
+ return paperwork()+(eye()?signPart(false):'')+(allForms()?sub(heads[2][5])+signPart(true):'')
+}
+function form(){
+const fn=eye()?[basic,vision,benefit,assess,finance,closing]:mode()===2?[basic,benefit,finance,assess,closing]:[basic,benefit,assess,finance,closing,()=>signPart(true)]
+const title=eye()?titles[0]:titles[1]
+return '<div class="paper">'+bookTabs()+quickScan()+'<h2 class="paperTitle">'+title+'</h2>'+(allForms()?'<h2 class="paperTitle">'+titles[1]+'</h2>':'')+headerFields()+fn.map((part,i)=>'<section id="part'+i+'" class="orig">'+(i===2&&eye()?'<div class="continueID"><span>長者姓名：<b id="printName">'+esc(get('name'))+'</b></span><span>個案編號：<b id="printSerial">'+esc(get('serial'))+'</b></span><span>（背面續頁）</span></div>':'')+'<h3 class="partTitle">'+names()[i]+'</h3>'+part()+'</section>').join('')+'</div>'
+}
+function routing(){
+return sub('跟進服務（可多選）')+'<div class="chips block">'+services.map((v,i)=>btn((has(i)?'☑ ':'☐ ')+v,'svc:'+i,has(i)?'chosen':'')).join('')+'</div>'
+}
 const get=k=>s.f[k]??'',name=()=>esc(get('name')||get('eng')||'未填姓名')
 function age(){let a=get('dob');if(!a)return '';let n=+day().slice(0,4)-Number(a.slice(0,4))-(day().slice(5)<a.slice(5)?1:0);return n>=0&&n<130?n+' 歲':''}
 const input=(k,t,type='text',ph='')=>`<label>${t}<input autocomplete="off" data-key="${k}" type="${type}" ${type==='number'?'min="0" step="any"':''} placeholder="${ph}" value="${esc(get(k))}" maxlength="80"></label>`
@@ -30,32 +164,22 @@ return btn((syms[i]?icon(syms[i],24):'')+v+(picked?' <span class="mark">'+icon('
 }).join('')}</div></div>`
 }
 const amount=(keys)=>keys.some(k=>get(k)!=='')?'HK$ '+keys.reduce((v,k)=>v+Number(get(k)),0).toLocaleString('en-HK'):'未填'
-function quickScan(){return '<div class="ocrQuick">'+btn(icon('scan-line')+' 拍攝身份證','real','primary')+'<small data-ocr-status>'+HKReader.status+'</small></div>'}
-function form(){
-let f=s.f
-switch(s.sec){
-case 0:return `<div class="qtitle">本次辦理項目 <small>可多選，共用同一份基本資料</small></div><div class="tiles">${services.map((x,i)=>btn(icon(symbols[i])+x+(has(i)?'<span class="mark">'+icon('check')+'</span>':''),'svc:'+i,has(i)?'chosen':'','aria-pressed="'+has(i)+'"')).join('')}</div>`+q('source','登記場景','社區活動|上門家訪|電話跟進')+grid(input('date','檢查／探訪日期','date'),select('rec','負責職員／義工',staff))+note('event','地點／活動名稱')
-case 1:return quickScan()+(s.services.length?'':btn('選擇辦理項目','sec:0','chosen pill')+' ')+btn('試填虛構示例','scan','pill')+grid(input('name','中文姓名'),input('eng','英文姓名'),input('id','香港身份證號碼'),input('dob','出生日期','date'))+q('sex','性別 <small id="ef-age">'+age()+'</small>','男|女')+grid(input('mobile','手提電話','tel'),input('home','住宅電話','tel'))+q('pass','回鄉證狀況','有效|沒有|已過期')+(f.pass==='有效'?input('expiry','有效期至','month'):'')
-case 2:return input('address','居住地址','text','屋苑、大廈、樓層及單位')+q('live','居住狀況','獨居|兩老同住|與家人同住')+(f.live==='與家人同住'?input('count','同住總人數','number'):'')+q('house','房屋類型','公屋|居屋|私人樓宇|劏房／板間房')+q('marry','婚姻狀況','單身／未婚|已婚|喪偶|離婚／分居')+(f.marry==='已婚'?grid(input('spouse','配偶姓名'),input('sid','配偶身份證'),input('sdob','配偶出生日期','date')):'')+'<h3 class="rule">第二聯絡人／代理人</h3>'+grid(input('contact','姓名'),input('relation','關係'),input('tel','聯絡電話','tel'))
-case 3:return q('sym','眼部不適','沒有明顯不適|視力模糊|畏光／眩光|眼乾／流眼水|眼痛／痕癢|飛蚊／黑影|其他',true)+(f.sym?.includes('其他')?input('other','其他不適'):'')+grid(input('left','左眼視力','text','例如 0.5'),input('right','右眼視力','text','例如 0.5'))+q('screen','白內障篩查','正常|懷疑白內障')+(f.screen==='懷疑白內障'?q('side','懷疑患眼','左眼|右眼|雙眼'):'')+q('advice','檢查建議','定期觀察|進一步檢查|手術評估')+q('history','曾確診白內障','沒有|左眼|右眼|雙眼')+q('surgery','曾做白內障手術','沒有|左眼|右眼|雙眼')+(f.surgery&&f.surgery!=='沒有'?input('year','手術年份'):'')+q('ill','其他病史','青光眼|黃斑病變|高血壓|糖尿病',true)+input('hawait','醫管局眼科排期（年）','number')+note('eyeNote','檢查備註')
-case 4:return q('visit','參與意向','醫院參觀團|就診／手術|兩者都有興趣|暫不考慮')+(f.visit==='暫不考慮'?'':q('escort','陪同安排','自行前往|義工協助|家屬陪同')+(f.escort==='家屬陪同'?grid(input('companion','陪同人姓名'),input('cphone','電話','tel')):'')+note('hospital','醫院及預約要求'))
-case 5:return q('allow','現正領取津貼','沒有|高齡津貼|長者生活津貼|綜援|傷殘津貼',true)+(f.allow?.includes('傷殘津貼')?q('disability','傷殘津貼級別','普通|高額'):'')+(has(3)?'<h3 class="rule">長者個人銀行戶口</h3>'+grid(input('bank','銀行名稱'),input('account','戶口號碼','text','只用虛構資料')):'')+note('allowNote','津貼備註')
-case 6:return q('assess','曾做社署統一評估？','未做過|已做過|不確定')+(f.assess==='已做過'?input('assessdate','評估日期','month'):'')+q('wait','目前輪候服務','沒有|日間護理中心|家居照顧服務|護理安老院／護養院',true)+q('worker','有跟進社工嗎？','沒有|有')+(f.worker==='有'?grid(input('workername','社工姓名'),input('agency','機構／醫院'),input('workerphone','社工電話','tel')):'')+note('referral','轉介備註')
-case 7:return q('walk','行動能力','自行步行|拐杖／助行架|輪椅|長期臥床',false,['footprints','person-standing','accessibility','bed'])+q('help','哪些活動需要協助？','沐浴|穿衣|如廁|進食|煮食／買餸|認知／健忘|暫無困難',true)+q('carer','主要照顧者','沒有|配偶|子女|外傭|其他')+(f.carer==='配偶'?input('carerage','配偶年齡','number'):f.carer==='其他'?input('carerother','其他照顧者'):'')+q('want','期望的服務模式','家居照顧|日間護理|混合模式|輔助科技租借',true)+((f.want||[]).some(x=>['家居照顧','混合模式'].includes(x))?q('homehelp','上門服務項目','護理|復康|沐浴|送飯|清潔',true):'')+note('careNote','其他照顧需要')
-case 8:return (has(2)?grid(input('family','同住核心家庭人數（含本人）','number'),input('members','成員姓名及關係')):'')+'<h3 class="rule">每月入息 · 港元</h3>'+grid(input('income','工作／退休金／長俸','number'),input('rent','租金／年金／其他','number'))+'<div class="note block">每月合計　<strong id="ef-income">'+amount(['income','rent'])+'</strong></div><h3 class="rule">資產淨值 · 港元</h3>'+grid(input('savings','銀行存款／定期','number'),input('stocks','股票／基金／保險現金價值','number'),input('houseval','非自住物業','number'))+'<div class="note block">資產合計　<strong id="ef-total">'+amount(['savings','stocks','houseval'])+'</strong></div>'
-case 9:return '<div class="note">標記「待補」的文件會列入交接清單。</div>'+docs().map((x,i)=>x?`<div class="doc"><span>${x}</span>${select('doc'+i,'',['未核對','已核對','已收副本','待補','不適用'])}</div>`:'').join('')+note('docNote','文件備註')
-case 10:return '<div class="note">示範聲明 · 只供試用<br>本人同意服務團隊就所選項目使用本人提供的個人、健康及家庭資料作評估、申請和跟進。此示範不構成正式授權。</div>'+q('agree','已向長者說明資料用途','同意|稍後確認|不同意')+q('signer','簽署人','長者本人|家屬／受委人')+(f.signer==='家屬／受委人'?input('signrelation','代簽人與長者關係'):'')+grid(input('signdate','簽署日期','date'),input('witness','見證職員／義工'))+['申請人／受委人','見證人'].map((x,i)=>`<div class="block">${btn(icon('pen-line')+x+(s.signed[i]?' · 已試簽':' · 模擬簽署'),'sign:'+i,'full '+(s.signed[i]?'chosen':''))}</div>`).join('')
-}}
+function quickScan(){return '<div class="ocrQuick">'+btn(icon('scan-line')+' 拍攝身份證','real','primary')+btn('試填虛構示例','scan','pill')+'<small data-ocr-status>'+HKReader.status+'</small></div>'}
+function jumpTo(i){
+ const pane=$('.scroll'),part=$('#part'+i)
+ if(!part||!pane)return
+ pane.scrollTop+=part.getBoundingClientRect().top-pane.getBoundingClientRect().top-6
+}
 function initJobs(){
 for(let i of s.services){
 if(!s.jobs[i])s.jobs[i]={logs:[],state:'待接手'}
 for(let [key,val] of Object.entries({owner:'待分配',due:day(1),prio:'一般',action:verbs[i][i===2&&get('worker')==='有'?1:0]}))s.f[key+i]??=val
 }}
 const summary=()=>`<div class="identity">${which==='demo'?portrait:'<span class="badge">'+icon('user')+'</span>'}<div><strong>${name()}</strong><br><small>${[get('sex'),age(),'#'+s.num].filter(Boolean).join(' · ')}</small></div></div>`
-function nav(){return active().map((v,i)=>btn(icon(icons[v])+names[v]+(s.seen.includes(v)?'<span class="done">'+icon('check',15)+'</span>':''),'sec:'+v,'navitem '+(v===s.sec?'picked':''))).join('')}
+function nav(){return active().map((v,i)=>btn(names()[v]+(s.seen.includes(v)?'<span class="done">'+icon('check',15)+'</span>':''),'sec:'+v,'navitem '+(v===s.sec?'picked':''))).join('')}
 const assignees=()=>[...new Set(s.services.map(i=>get('owner'+i)).filter(x=>x&&x!=='待分配'))]
 const unassigned=()=>s.services.filter(i=>get('owner'+i)==='待分配')
-const need=()=>[!get('name')&&!get('eng')?'姓名':'',!get('mobile')&&!get('home')&&!get('tel')?'聯絡電話':'',!s.signed[0]||!s.signed[1]||get('agree')!=='同意'?'簽署待確認':'',...missing()].filter(Boolean)
+const need=()=>[!get('name')&&!get('eng')?'姓名':'',!get('mobile')&&!get('home')&&!get('tel')&&!get('proxyTel')?'聯絡電話':'',mode()!==2&&!(mode()===3?s.signed[2]&&s.signed[3]:s.signed[0]&&s.signed[1])?'簽署待確認':'',...missing()].filter(Boolean)
 const copy=o=>JSON.parse(JSON.stringify(o))
 let current='demo',worker=staff[0],filter='全部',group='',focus='',offline=false,pool=[],pending={},target=-1
 drafts={demo:s,blank:initial(true)}
@@ -128,10 +252,10 @@ ${s.audit.length?'<div class="block hint">'+s.audit.map(esc).join('<br>')+'</div
 }
 function detail(i){
 let fields=[['症狀','sym'],['左眼','left'],['右眼','right'],['篩查','screen'],['建議','advice'],['備註','eyeNote']]
-if(i===1)fields=[['意向','visit'],['陪同','escort'],['預約','hospital']]
-if(i===2)fields=[['評估','assess'],['社工','worker'],['行動','walk'],['需要協助','help'],['照顧者','carer'],['服務模式','want'],['上門項目','homehelp'],['備註','careNote']]
-if(i===3)fields=[['現領津貼','allow'],['備註','allowNote']]
-return fields.filter(x=>String(get(x[1]))).map(([k,v])=>k+' · '+esc([get(v)].flat().join('、'))).join('<br>')||'尚未填寫此項資料'
+if(i===1)fields=[['意向','visit'],['陪同','escort'],['陪同人姓名','companion'],['電話','cphone']]
+if(i===2)fields=[['評估','assess'],['社工','worker'],['行動','walk'],['需要協助','help'],['照顧者','carer'],['服務模式','want'],['社工姓名','workername'],['機構 / 醫院','agency'],['電話','workerphone'],['輪候','wait']]
+if(i===3)fields=[['現領津貼','allow'],['傷殘津貼','disability']]
+fields.push(['備註','docNote']);return fields.filter(x=>String(get(x[1]))).map(([k,v])=>k+' · '+esc([get(v)].flat().join('、'))).join('<br>')||'尚未填寫此項資料'
 }
 function inbox(){
 let ids=[target]
@@ -140,7 +264,7 @@ ${ids.map(i=>{
 const j=s.jobs[i],open=s.opened===i
 return `<div class="box"><div class="row apart"><div class="row"><span class="badge">${icon(symbols[i])}</span><h3>${name()} · ${services[i]}</h3></div><span class="tag ${j.state==='待接手'?'amber':''}">${s.who==='待分配'?s.who:j.state}</span></div>
 <div class="block"><strong>${get('action'+i)}</strong><br><small>${get('prio'+i)} · 限期 ${esc(get('due'+i))}</small></div>
-${s.who==='待分配'?btn('去分配','assign','block'):`<div class="note block summary">${esc(get('mobile')||get('home')||'未留電話')} ${get('contact')?' · '+esc(get('relation'))+' '+esc(get('contact'))+' '+esc(get('tel')):''}<br>${esc(get('handoff')||'未留交接備註')}${need().length?'<div class="warning">待辦 · '+need().join('、')+'</div>':''}</div>
+${s.who==='待分配'?btn('去分配','assign','block'):`<div class="note block summary">${esc(get('mobile')||get('home')||get('proxyTel')||'未留電話')} ${get('contact')?' · '+esc(get('relation'))+' '+esc(get('contact'))+' '+esc(get('tel')):''}<br>${esc(get('handoff')||'未留交接備註')}${need().length?'<div class="warning">待辦 · '+need().join('、')+'</div>':''}</div>
 ${btn((open?'收起':'查看')+'服務資料 '+icon(open?'chevron-up':'chevron-down'),'open:'+i,'plain link')}
 ${open?'<div class="summary">'+detail(i)+'</div>':''}
 ${j.logs.map(l=>`<div class="history"><small>${esc(l.by)} · ${esc(l.at)}</small><div class="summary">${esc(l.txt)}</div>${l.next?'<strong>下次跟進 '+esc(l.next)+'</strong>':''}</div>`).join('')}
@@ -151,10 +275,10 @@ function overlay(){
 if(!modal)return ''
 let [kind,index]=modal.split(':'),i=+index,body='',title=''
 switch(kind){
-case 'help':title='試用說明';body='<p class="note">這是互動原型，全部資料均屬虛構。相片只在本機處理，請用本人或已獲授權的證件。重新整理會重設今次試用。</p><h3 class="block">填寫資料</h3><p>用示例個案試選照顧需要，或選「空白登記」從頭開始。可隨時用目錄跳到其他部分。</p><h3 class="block">分配跟進</h3><p>前線按「交給主管」，切換至「主管看板」，選取個案後按「按服務分配」或「全部交給一人」，亦可逐項改動同事、下一步和限期。</p><h3 class="block">接手任務</h3><p>確認分配後，選「查看前線任務」，點同事姓名和「查看任務」，再選「接手任務」和「記錄跟進」。</p><p class="hint block">「拍攝身份證」支援本機 OCR。簽署、提交與同步為模擬，不會發出通知。</p>'+btn('繼續試用','close','primary full block');break
-case 'submit':title='核對登記';body=summary()+s.services.map(n=>'<div class="doc">'+services[n]+'</div>').join('')+'<div class="note block">待辦 · '+(need().join('、')||'無')+'<br>此為內部跟進示範，未完成資料可稍後補填。</div>'+note('handoff','交接備註')+btn(offline?'離線暫存':'確認交給主管','submit','primary full block');break
+case 'help':title='試用說明';body='<p class="note">這是互動原型，全部資料均屬虛構。相片只在本機處理，請用本人或已獲授權的證件。重新整理會重設今次試用。</p><h3 class="block">填寫資料</h3><p>整合填寫顯示三版所有部分。切換原表會保留共用資料。用目錄跳到其他部分，或直接上下捲動。</p><h3 class="block">分配跟進</h3><p>前線按「交給主管」，切換至「主管看板」，選取個案後按「按服務分配」或「全部交給一人」，亦可逐項改動同事、下一步和限期。</p><h3 class="block">接手任務</h3><p>確認分配後，選「查看前線任務」，點同事姓名和「查看任務」，再選「接手任務」和「記錄跟進」。</p><p class="hint block">「拍攝身份證」支援本機 OCR。簽署、提交與同步為模擬，不會發出通知。</p>'+btn('繼續試用','close','primary full block');break
+case 'submit':title='核對登記';body=summary()+routing()+((get('follow')||[]).length?sub('下一步跟進行動')+tip(esc(get('follow').join('；'))):'')+'<div class="note block">待辦 · '+(need().join('、')||'無')+'<br>此為內部跟進示範，未完成資料可稍後補填。</div>'+note('handoff','交接備註')+btn(offline?'離線暫存':'確認交給主管','submit','primary full block');break
 case 'nav':title='跳至其他部分';body=nav();break
-case 'review':title='登記核對';body=`<div class="note">${summary()}<div class="block">${esc(get('mobile')||get('home'))}</div></div>`+s.services.map(k=>`<div class="rule"><strong>${services[k]}</strong><p>${detail(k)}</p></div>`).join('')+'<div class="rule hint">前線已查看的部分</div>'+s.seen.map(n=>names[n]).join('、');break
+case 'review':title='登記核對';body=`<div class="note">${summary()}<div class="block">${esc(get('mobile')||get('home'))}</div></div>`+s.services.map(k=>`<div class="rule"><strong>${services[k]}</strong><p>${detail(k)}</p></div>`).join('')+'<div class="rule hint">前線已查看的部分</div>'+s.seen.map(n=>names()[n]).join('、')+sub('下一步跟進行動')+esc((get('follow')||[]).join('；'))+tip(esc(get('docNote')));break
 case 'scan':title='模擬辨識結果';body=`<div class="note"><div class="row">${portrait}<strong>陳美蘭　CHAN MEI LAN</strong></div><div class="block">女　1948-04-16　DEMO •••• (8)</div></div><p class="hint block">只使用虛構樣本，套用後可逐欄修正。</p>`+btn('確認並填入 5 項','apply','primary full block');break
 case 'all':title='所有項目交給同一人';body=staff.map(x=>btn(icon('user')+x,'give:'+x,'full block')).join('');break
 case 'sign':title='模擬簽署 · 請畫記號';body='<canvas width="900" height="300" aria-label="試畫記號"></canvas><div class="row apart block">'+btn('清除','clear')+btn('確認試簽','signed:'+i,'primary')+'</div>';break
@@ -174,6 +298,7 @@ canvas.onlostpointercapture=()=>down=false
 }
 function flash(txt){$('.alert')?.remove();clearTimeout(timer);let el=document.createElement('div');el.className='alert';el.role='status';el.textContent=txt;ui.append(el);timer=setTimeout(()=>el.remove(),2600)}
 function render(keep=false){
+document.title=s.view===0?(allForms()?titles.join('｜'):titles[eye()?0:1]):'同行｜長者服務互動示範'
 let top=keep?$('.scroll')?.scrollTop||0:0,rail=keep?$('.rail')?.scrollTop||0:0
 dev.classList.toggle('phone',phone)
 let manager=[1,3].includes(s.view)
@@ -182,8 +307,8 @@ let list=active(),pos=list.indexOf(s.sec),end=pos===list.length-1
 let content,foot,aside=''
 if(s.view===0){
 aside=`<div class="rail">${summary()}<div class="hint">登記目錄 <span>已看 ${list.filter(n=>s.seen.includes(n)).length} / ${list.length}</span></div>${nav()}</div>`
-content=(s.sec===0||(current==='demo'&&s.sec===7)?quickScan():'')+`<div class="row apart top"><h2>${names[s.sec]}</h2><span class="tag">${s.sec===7||s.sec===6?'CCSV · ':''}${pos+1} / ${list.length}</span></div>${form()}`
-foot=btn('目錄','nav','mini plain')+(pos?btn('上一節','prev','wide'):'')+(!end?btn('下一節','next','push'):'')+btn(offline?'暫存待交':pool.some(r=>r.num===s.num)?'更新登記':'交給主管','assign','primary '+(end?'push':''))
+content=form()
+foot=btn('目錄','nav','mini plain')+btn('回頂部','top','plain')+btn(offline?'暫存待交':pool.some(r=>r.num===s.num)?'更新登記':'交給主管','assign','primary push')
 }else if(s.view===1){
 content=assign()
 foot=btn('返回看板','board')+(!s.services.every(i=>s.jobs[i].state==='已完成')?btn('確認分配 · '+(s.services.length-unassigned().length)+'/'+s.services.length,'confirm','primary push'):'')
@@ -205,6 +330,13 @@ ${manager?'<strong>主管 · 個案管理</strong>':'<div class="row subnav">'+b
 <div class="frame">${aside}<div class="main">${!s.view?`<div class="mini identity apart"><strong>${name()} · #${s.num}</strong><small>${offline?'離線 · ':''}示範草稿</small></div>`:''}
 <div class="scroll"><div class="pad">${content}</div></div><div class="actions">${foot}</div></div></div>${overlay()}`
 $('.scroll').scrollTop=top
+if(s.view===0){
+const pane=$('.scroll')
+pane.addEventListener('scroll',()=>{
+let latest=0
+for(const el of pane.querySelectorAll('section.orig'))if(el.getBoundingClientRect().top<=pane.getBoundingClientRect().top+85)latest=+el.id.slice(4)
+if(s.sec!==latest){s.sec=latest;mark();const status=$('.rail .hint span');if(status)status.textContent='已看 '+s.seen.length+' / '+list.length;ui.querySelectorAll('.navitem').forEach(el=>el.classList.toggle('picked',el.dataset.do==='sec:'+latest))}
+},{passive:true})}
 if($('.rail')){$('.rail').scrollTop=rail;const item=$('.rail .picked');if(item&&item.offsetTop+item.clientHeight>$('.rail').clientHeight+$('.rail').scrollTop+55)$('.rail').scrollTop=item.offsetTop-220}
 draw()
 }
@@ -214,10 +346,20 @@ function goto(i){mark();s.sec=i;s.view=0;modal=''}
 root.addEventListener('input',e=>{
 let el=e.target,k=el.dataset.key;if(!k)return
 s.f[k]=el.value
-if($('#ef-age'))$('#ef-age').textContent=age()
+if($('#printName'))$('#printName').textContent=get('name')
+if($('#printSerial'))$('#printSerial').textContent=get('serial')
+if($('#ef-age'))$('#ef-age').textContent=age()||'（　歲）'
+if(k==='sdob'){
+const t=day(),b=el.value,n=b?Number(t.slice(0,4))-Number(b.slice(0,4))-(t.slice(5)<b.slice(5)?1:0):-1
+s.f.spouseAge=n>=0&&n<130?String(n):'';if($('[data-key=spouseAge]'))$('[data-key=spouseAge]').value=s.f.spouseAge
+}
+if(k==='name'||k==='eng'||k==='dob'){
+const identity=$('.rail .identity');if(identity)identity.outerHTML=summary()
+const mini=$('.identity.mini strong');if(mini)mini.textContent=(get('name')||get('eng')||'未填姓名')+' · #'+s.num
+}
 if($('#ef-income')){$('#ef-income').textContent=amount(['income','rent']);$('#ef-total').textContent=amount(['savings','stocks','houseval'])}
 })
-root.addEventListener('change',e=>{let k=e.target.dataset.key;if(/^(owner|due|prio)/.test(k))render(true)})
+root.addEventListener('change',e=>{let k=e.target.dataset.key;if(/^(owner|due|prio|doc\d)/.test(k))render(true)})
 root.addEventListener('click',e=>{
 let b=e.target.closest('button[data-do]');if(!b)return
 let [op,k]=b.dataset.do.split(':'),i=+k,keep=true,toast=''
@@ -225,8 +367,8 @@ switch(op){
 case 'real':
 if(pool.some(r=>r.num==='018')||pending['018'])return flash('已有個案提交，請先清除本頁資料再試新證件')
 HKReader.start(vals=>{
- current='blank';go(0);Object.assign(s.f,vals);s.sec=1;s.seen=s.seen.filter(n=>n!==1)
- render();flash('已填入空白登記，請核對並選擇辦理項目')
+ current='blank';go(0);Object.assign(s.f,vals);s.sec=0;s.seen=s.seen.filter(n=>n!==0)
+ render();jumpTo(0);flash('已填入空白登記，請核對資料')
 });return
 case 'phone':case 'pad':phone=op==='phone';break
 case 'demo':case 'blank':current=op;go(0);keep=false;break
@@ -243,7 +385,7 @@ case 'help':case 'nav':case 'scan':case 'all':case 'review':modal=op;break
 case 'close':modal='';break
 case 'sign':modal='sign:'+i;break
 case 'clear':drawn=false;$('canvas').getContext('2d').clearRect(0,0,900,300);return
-case 'signed':if(!drawn)return flash('請先畫一個測試記號');s.signed[i]=true;s.f.signdate||=day();modal='';break
+case 'signed':if(!drawn)return flash('請先畫一個測試記號');s.signed[i]=true;s.f[i>1?'signdateHome':'signdate']||=day();modal='';break
 case 'apply':Object.assign(s.f,idSample);modal='';toast='已填入 5 項示範資料，請核對';break
 case 'pick':{
 let v=b.dataset.val
@@ -251,18 +393,36 @@ if(b.dataset.multi==='1'){
 let a=get(k)||[],ex=['沒有','暫無困難','沒有明顯不適']
 s.f[k]=a.includes(v)?a.filter(x=>x!==v):ex.includes(v)?[v]:[...a.filter(x=>!ex.includes(x)),v]
 }else s.f[k]=get(k)===v?'':v
+if(k==='sex'&&s.view===0)s.seen.includes(0)||s.seen.push(0)
+if(k==='follow'){
+ const links=[[1,0],[1,1],[3,1],[2,0],[3,1],[2,0],[2,1]]
+ const [n,j]=links[actions.flat().indexOf(v)]
+ s.autoRoute??=[]
+ if(s.f.follow.includes(v)){
+  if(!has(n)){s.services.push(n);s.autoRoute.push(n)}
+  s.services.sort();s.f['action'+n]=verbs[n][j]
+ }else{
+  const other=s.f.follow.map(a=>links[actions.flat().indexOf(a)]).find(p=>p&&p[0]===n)
+  if(other)s.f['action'+n]=verbs[n][other[1]]
+  else if(s.autoRoute.includes(n)&&!pool.some(r=>r.num===s.num&&r.services.includes(n))){
+   s.services=s.services.filter(x=>x!==n);s.autoRoute=s.autoRoute.filter(x=>x!==n);delete s.f['action'+n]
+  }
+ }
+}
 break}
+case 'sameContact':s.f.proxy=get('contact');s.f.proxyRelation=get('relation');s.f.proxyTel=get('tel');break
+case 'checkdoc':s.f['doc'+i]=['已收副本','已核對'].includes(get('doc'+i))?'未核對':'已核對';break
+case 'top':$('.scroll').scrollTop=0;return
+case 'paper':s.paper=i;s.seen=[];s.sec=0;keep=false;break
 case 'svc':if(pool.some(r=>r.num===s.num&&r.services.includes(i))||s.jobs[i]?.logs.length)return flash('已提交主管，請保留這項服務')
-s.services=has(i)?s.services.filter(x=>x!==i):[...s.services,i].sort();break
-case 'prev':case 'next':case 'sec':
-if(op==='next'&&s.sec===0&&!s.services.length)return flash('請先選擇辦理項目')
-goto(op==='sec'?i:active()[active().indexOf(s.sec)+(op==='next'?1:-1)]);keep=false;break
+s.autoRoute=(s.autoRoute||[]).filter(x=>x!==i);s.services=has(i)?s.services.filter(x=>x!==i):[...s.services,i].sort();break
+case 'sec':goto(i);render(true);jumpTo(i);return
 case 'assign':
-if(!s.services.length){goto(0);render();return flash('請先選擇辦理項目')}
-if(!get('name').trim()&&!get('eng').trim()){goto(1);render();return flash('請先填寫姓名，或拍攝身份證')}
-if(get('agree')==='不同意')return flash('長者未同意，暫停提交')
+if(!get('name').trim()&&!get('eng').trim()){goto(0);render();jumpTo(0);return flash('請先填寫姓名，或拍攝身份證')}
 mark();modal='submit';break
-case 'submit':if(offline)pending[s.num]=copy(s);else submitCase(s);modal='';s.view=5;keep=false;break
+case 'submit':
+if(!s.services.length)return flash('請選擇需要分配的跟進服務')
+if(offline)pending[s.num]=copy(s);else submitCase(s);modal='';s.view=5;keep=false;break
 case 'back':s.view=0;keep=false;break
 case 'due':s.expanded=s.expanded===i?-1:i;break
 case 'suggest':s.services.filter(n=>s.jobs[n].state!=='已完成').forEach(n=>s.f['owner'+n]=staff[n]);toast='已按服務選好同事，仍可逐項修改';break
