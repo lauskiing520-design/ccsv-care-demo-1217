@@ -317,20 +317,16 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .reviewGroup{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #elder-flow .reviewGroup summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--brand)}
 #elder-flow .reviewGroup p{margin:0 0 14px;white-space:pre-wrap}
-#elder-flow .registration{border:0;border-radius:7px;color:var(--brand);font-size:14px;min-height:40px;padding:4px 0;gap:5px;background:transparent}
-#elder-flow .registration:hover{background:var(--soft)}
 #elder-flow .regMeta{display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:6px 18px;padding:12px 0;font-size:14px}
 #elder-flow .paper output{height:46px;display:flex;align-items:center;color:var(--ink);font-weight:500;font-size:16px;margin-top:6px}
 #elder-flow .paperSub .req{font-weight:400;font-size:13px;margin-left:4px}
 #elder-flow .identity strong{overflow-wrap:anywhere}
 #elder-flow .identity.mini small{flex:none}
 @container(max-width:400px){
- #elder-flow .registration{font-size:13px;gap:4px}
  #elder-flow .identity.mini strong{font-size:13px}
  #elder-flow .progressHead{gap:5px}
 }
 @container(max-width:355px){
- #elder-flow .registration svg{display:none}
  #elder-flow .identity.mini small{font-size:11px}
  #elder-flow .progressHead small:last-child{font-size:12px}
 }
@@ -345,6 +341,14 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .inkTools button{padding:8px 12px}
 @container(max-width:480px){#elder-flow .inkDrawer{padding:14px 12px 22px}}
 @media(max-height:520px){#elder-flow #inkPad{margin:auto;width:min(100%,calc((100dvh - 178px)*1.72))}#elder-flow .inkDrawer{padding:8px 12px}#elder-flow .inkHint{display:none}}
+#elder-flow .paper .visitDate{display:block;margin:22px 0;font-size:15px;font-weight:500;color:var(--ink)}
+#elder-flow #visitDay{width:100%;height:48px;margin-top:8px;text-align:left;color:var(--ink);background:var(--paper);font-size:16px}
+#elder-flow .scanStart{padding-top:18px;border-top:1px solid var(--line)}
+#elder-flow .scanStart .primary{min-height:54px;font-size:17px;gap:10px}
+#elder-flow .scanStart .plain{padding:8px 0;color:var(--brand);font-size:14px}
+#elder-flow .scanStart .row{margin-top:3px}
+#elder-flow .scanStart small{font-size:13px}
+#elder-flow .paper .wizardPane[data-pane="0"]{max-width:700px;margin:0 auto}
 </style>
 <script src="./ocr/tesseract.min.js"></script>
 <script src="./ocr.js"></script>

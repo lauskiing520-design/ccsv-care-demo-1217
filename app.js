@@ -102,26 +102,29 @@ return '<div class="block">'+(label?'<div class="paperLabel">'+label+'</div>':''
  return btn((on?icon('check',16):'')+txt,'pick:'+k,on?'chosen':'','aria-pressed="'+on+'" data-val="'+esc(v)+'" data-multi="'+Number(multi)+'"')
 }).join('')+'</div></div>'
 }
-const dateName=()=>has(0)?'檢查 / 探訪日期':'探訪日期'
+const dateName=()=>'檢查 / 探訪日期'
 const submitted=r=>!!pending[r.num]||pool.some(x=>x.num===r.num)
 function registration(){
- return btn(icon('user',16)+esc(get('rec'))+' · '+esc(get('date').replaceAll('-','/'))+' ▾','registration','registration','aria-label="登記資料，負責義工 / 職員 '+esc(get('rec'))+'，'+dateName()+' '+esc(get('date'))+'，查看或更改"')
+ return '<label class="visitDate">'+dateName()+' <span class="req">*</span><input id="visitDay" type="date" required value="'+esc(get('date'))+'"></label>'
+}
+function readyForDetails(){
+ if(!s.services.length){flash('請先選擇需要的服務');return false}
+ if(!get('date')){flash('請選擇檢查 / 探訪日期');$('#visitDay')?.focus();return false}
+ return true
+}
+function applyIdentity(values){
+ Object.assign(s.f,values)
+ showStep(steps.findIndex(p=>p.key==='details'))
+ flash('已填入身份資料，請核對後繼續填寫')
 }
 function registrationDetails(){
  return '<div class="regMeta"><small>負責義工 / 職員</small><strong>'+esc(get('rec'))+'</strong><small>'+dateName()+'</small><strong>'+esc(get('date'))+'</strong></div>'
-}
-function accountSheet(){
- const locked=submitted(s)
- return '<div class="note">個案編號　<strong>'+esc(s.num)+'</strong><br>負責義工 / 職員　<strong>'+esc(get('rec'))+'</strong></div>'+
- '<label class="block">'+dateName()+'<input id="visitDay" type="date" value="'+esc(get('date'))+'"></label>'+
- sub('示範登入帳號')+'<div class="chips">'+staff.map((x,i)=>btn((x===worker?icon('check',16):'')+x,'account:'+i,x===worker?'chosen':'','aria-pressed="'+(x===worker)+'"')).join('')+'</div>'+
- tip(locked?'已提交的登記保留原登記人。切換帳號只會影響新登記和「我的任務」。':'登記人會自動沿用前線帳號。可在這裡切換示範帳號，或更改日期以補登。')+btn('完成','close','primary full block')
 }
 function routing(){
 return '<div class="servicePick" role="group" aria-label="服務選擇，至少選一項，可多選"><div class="serviceButtons">'+services.map((v,i)=>btn(icon(symbols[i],22)+'<span>'+v+'</span><b>'+(has(i)?icon('check',14):'')+'</b>','svc:'+i,has(i)?'chosen':'','aria-pressed="'+has(i)+'"')).join('')+'</div></div>'
 }
 function basic(){
-return routing()+quickScan()+
+return routing()+registration()+quickScan()+divider('details','基本資料')+
 grid(input('name','中文姓名'),input('eng','英文姓名'))+tip('<span class="req">*</span> 姓名至少填一項，必須與香港身份證完全一致。')+
 grid(input('id','香港身份證號碼'),input('dob','出生日期','date'))+
  row('sex','性別 <small id="ef-age">'+age()+'</small>',['男','女'])+
@@ -130,15 +133,15 @@ grid(input('id','香港身份證號碼'),input('dob','出生日期','date'))+
  sub('聯絡電話 <span class="req">* 至少填一項</span>')+grid(input('home','住宅電話（固網）','tel'),input('mobile','手提電話（手機）','tel'))+
  '<div class="block">'+input('address','居住地址')+'</div>'+tip('需與水電煤 / 銀行月結單住址證明一致')+
  (has(1)?row('pass','有效回鄉證狀況',[['有效','有'],'沒有','已過期'])+(get('pass')==='有效'?input('expiry','有效期至','month'):'')+tip('跨境參觀 / 內地醫院就診必備證件'):'')+
- (s.services.length?
- divider('family','居住、婚姻狀況及聯絡人')+row('live','居住狀況',['獨居','兩老同住','與家人同住'])+(get('live')==='與家人同住'?input('count','共（人）','number'):'')+
+ sub('居住及婚姻狀況')+row('live','居住狀況',['獨居','兩老同住','與家人同住'])+(get('live')==='與家人同住'?input('count','共（人）','number'):'')+
  row('house','房屋類型',['公屋','居屋','私人樓宇',['劏房／板間房','劏房 / 板間房']])+tip('影響服務編配及家庭入息計算')+
  row('marry','婚姻狀況',['單身 / 未婚','已婚','喪偶','離婚 / 分居'])+(has(3)?tip('長生津按「單身」或「夫婦」合併計算入息資產'):'')+
  (get('marry')==='已婚'?sub('配偶資料')+grid(input('spouse','姓名'),input('sid','身份證'),input('sdob','出生日期','date'),get('sdob')?ageOutput('spouseAge','年齡',spouseYears()):input('spouseAge','年齡（歲）','number'))+(has(3)?tip('即使配偶未滿 65 歲，申請長生津仍須申報配偶資料'):''):'')+
  sub('第二聯絡人 / 家屬')+grid(input('contact','姓名'),input('relation','關係'),input('tel','電話','tel'))+
  tip('陪同跨境參觀 / 就診或代辦申請聯絡用')+
  (has(2)||has(3)?sub('緊急聯絡人 / 代理人')+btn('沿用第二聯絡人','sameContact','pill block')+
- grid(input('proxy','姓名'),input('proxyRelation','關係'),input('proxyTel','電話','tel'))+tip('如長者認知有缺損，須由受委人代辦'):''):'')
+ grid(input('proxy','姓名'),input('proxyRelation','關係'),input('proxyTel','電話','tel'))+tip('如長者認知有缺損，須由受委人代辦'):'')+
+ (s.ink?.family?inkButton({key:'family',title:'居住、婚姻狀況及聯絡人'}):'')
 }
 function vision(){
 return divider('exam',names()[1])+(has(0)?sub('眼部不適症狀')+row('sym','可多選',['沒有明顯不適',['視力模糊','視力模糊 / 起霧'],'畏光 / 眩光','眼乾 / 流眼水','眼痛 / 痕癢','飛蚊 / 黑影','其他不適'],true)+((get('sym')||[]).includes('其他不適')?input('other','其他不適'):'')+
@@ -221,13 +224,14 @@ function buildSteps(){
   if(parts[0].trim())steps.push({key:'main'+section,title:names()[section],section,html:parts[0]})
   for(let j=1;j<parts.length;j+=3)steps.push({key:parts[j],title:parts[j+1],section,html:parts[j+2]})
  }
- const prior={contact:'main0',kin:'family',eyeTest:'exam',eyeHistory:'exam',travel:'exam',bank:'allow',want:'ability',assets:'income',follow:'documents'}
+ const prior={contact:'details',kin:'details',family:'details',eyeTest:'exam',eyeHistory:'exam',travel:'exam',bank:'allow',want:'ability',assets:'income',follow:'documents'}
  currentStep=Math.max(0,steps.findIndex(p=>p.key===(prior[s.step]||s.step)))
  s.step=steps[currentStep].key
  s.sec=steps[currentStep].section
 }
 function showStep(index){
  const next=steps[index];if(!next)return
+ if(index>0&&currentStep===0&&!readyForDetails())return
  mark();s.step=next.key;s.sec=next.section;s.view=0;modal=''
  render(false)
 }
@@ -235,7 +239,7 @@ function form(){
  const here=steps[currentStep]
  const first=currentStep===0
  return '<div class="paper">'+(first?'<div class="formName">'+formTitle+'</div>':'')+
- '<div class="progressHead">'+(first?registration():'<small>'+(here.title===names()[here.section]?'登記':names()[here.section])+'</small>')+'<small>'+(s.services.length?(currentStep+1)+' / '+steps.length:'請先選擇服務')+'</small></div>'+
+ '<div class="progressHead">'+('<small>'+(here.title===names()[here.section]?'登記':names()[here.section])+'</small>')+'<small>'+(s.services.length?(currentStep+1)+' / '+steps.length:'請先選擇服務')+'</small></div>'+
  '<div class="meter"><i style="width:'+(s.services.length?(currentStep+1)/steps.length*100:0)+'%"></i></div>'+
  '<div class="row apart stageHeading"><h2>'+here.title+'</h2><small class="reqInfo">'+(first?'可多選 · ':'')+'* 必填</small></div>'+
  steps.map((p,n)=>'<section class="wizardPane" data-pane="'+n+'" '+(n===currentStep?'':'hidden')+'>'+p.html+inkButton(p)+'</section>').join('')+'</div>'
@@ -245,8 +249,8 @@ function nav(){
   const selected=sec===s.sec,first=steps.findIndex(x=>x.section===sec)
   const lead=btn('<span class="stageIndex">'+(idx+1)+'</span><span>'+names()[sec]+'</span>','step:'+first,'navitem '+(selected?'picked':''))
   const links=steps.map((p,i)=>{
-   if(p.section!==sec)return ''
-   return (i!==first||p.title!==names()[sec]?btn(p.title,'step:'+i,'stepLink '+(i===currentStep?'activeLink':'')):'')
+   if(p.section!==sec||(!s.services.length&&p.key==='details'))return ''
+   return (i!==first||p.title!==names()[sec]?btn(p.key==='details'?'身份、聯絡及家庭資料':p.title,'step:'+i,'stepLink '+(i===currentStep?'activeLink':'')):'')
   }).join('')
   return lead+((selected||modal==='nav')?links:'')
  }).join('')
@@ -266,7 +270,8 @@ function openField(k){
 }
 const handoffLabel=()=>offline?'暫存待交':pool.some(r=>r.num===s.num)?'更新登記':'交給主管'
 function stepFoot(){
- const last=currentStep===steps.length-1
+ if(currentStep===0)return btn(icon('list')+' 目錄','nav','mini plain')+btn(get('name')||get('eng')?'下一步':'下一步 · 手動填寫','next','push pill')
+ const last=s.services.length>0&&currentStep===steps.length-1
  return btn(icon('list')+' 目錄','nav','mini plain')+
  (currentStep?btn('上一步','prev','pill'):'')+
  btn('待補','todo','pill')+
@@ -305,7 +310,10 @@ return btn((syms[i]?icon(syms[i],24):'')+v+(picked?' <span class="mark">'+icon('
 }).join('')}</div></div>`
 }
 const amount=(keys)=>keys.some(k=>get(k)!=='')?'HK$ '+keys.reduce((v,k)=>v+Number(get(k)),0).toLocaleString('en-HK'):'未填'
-function quickScan(){return '<div class="ocrQuick">'+btn(icon('scan-line',21)+' 拍攝身份證','real','chosen')+'<small data-ocr-status>'+HKReader.status+'</small>'+btn('試填示例','scan','plain')+'</div>'}
+function quickScan(){
+ return '<div class="scanStart">'+btn(icon('scan-line',23)+' 掃描身份證','real','primary full')+
+ '<div class="row apart"><small data-ocr-status>'+HKReader.status+'</small>'+btn('試填示例','scan','plain')+'</div></div>'
+}
 function initJobs(){
 for(let i of s.services){
 if(!s.jobs[i])s.jobs[i]={logs:[],state:'待接手'}
@@ -453,10 +461,11 @@ async function draftAction(op){
    const r=initial(d.current!=='demo',d.current==='demo'?'017':(/^\d{6}-[A-Z0-9]{7}$/.test(d.num)?d.num:nextNumber()))
    d.f.serial=r.num
    d.f.date||=day()
-   d.f.rec=staff.includes(d.f.rec)?d.f.rec:worker
+   d.f.rec=worker
    if(pool.some(x=>x.num===r.num)||pending[r.num]){err.textContent='這宗登記已提交或等候同步，請先重新整理再讀取草稿。';return}
    if(!submitted(drafts[d.current])&&d.current==='blank'&&(drafts.blank.services.length||drafts.blank.f.name||drafts.blank.f.eng)&&!confirm('要用草稿取代目前正在填寫的登記嗎？')){err.textContent='';return}
-   current=d.current;worker=d.f.rec;drafts[current]={...r,services:d.services,step:d.step,f:d.f,ink:d.ink||{}};go(0)
+   if(d.ink?.main0){d.ink.details=d.ink.main0;delete d.ink.main0}
+   current=d.current;drafts[current]={...r,services:d.services,step:d.step,f:d.f,ink:d.ink||{}};go(0)
   }
   modal='';render(write);flash(write?'已加密儲存，下次可在「本機草稿」繼續':'已開啟草稿，請核對後繼續填寫')
  }catch{err.textContent=write?'無法儲存，請檢查此瀏覽器的儲存空間與權限。':'解鎖失敗，請核對密碼或草稿。'}
@@ -467,7 +476,7 @@ function previewInk(lines){
  return '<svg class="inkPreview" role="img" aria-label="手寫備註" viewBox="0 0 1000 580" fill="none" stroke="#173858" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+lines.map(line=>'<polyline points="'+line.map(Number).join(' ')+'"/>').join('')+'</svg>'
 }
 function inkButton(p){
- if(p.key==='sign'||p.key==='exam')return ''
+ if(p.key==='main0'||p.key==='sign'||p.key==='exam')return ''
  const lines=s.ink?.[p.key]?.lines
  return btn(icon('pen-line')+(lines?'編輯手寫備註':'手寫備註')+(lines?previewInk(lines):''),'ink','inkEntry'+(lines?' written':''),'data-note="'+p.key+'" data-title="'+esc(p.title)+'"')
 }
@@ -514,16 +523,15 @@ if(!modal)return ''
 let [kind,index]=modal.split(':'),i=+index,body='',title=''
 switch(kind){
 case 'ink':title='手寫備註';body=inkSheet();break
-case 'registration':title='登記資料';body=accountSheet();break
 case 'draft':title='本機草稿';body=draftSheet();break
-case 'help':title='試用說明';body='<p class="note">這是互動原型，全部資料均屬虛構。相片只在本機處理，請用本人或已獲授權的證件。重新整理會重設今次試用，如要保留登記，請先選「本機草稿」加密儲存。</p><h3 class="block">填寫資料</h3><p>個案編號自動生成，登記人沿用示範帳號。點選「基本資料」上方的姓名和日期可切換帳號或補登日期。選擇服務後，共用資料只需填一次。各部分下方可加手寫備註。點「待補」可跳到漏填的欄位。星號為示範填寫提示，資料未齊仍可交主管安排補件。</p><h3 class="block">分配跟進</h3><p>完成簽署後按「交給主管」，切換至「主管看板」，選取個案後按「按服務分配」或「全部交給一人」，亦可逐項改動同事、下一步和限期。</p><h3 class="block">接手任務</h3><p>確認分配後，選「查看前線任務」，點同事姓名和「查看任務」，再選「接手任務」和「記錄跟進」。</p><p class="hint block">「拍攝身份證」支援本機 OCR。簽署、提交與同步為模擬，不會發出通知。</p>'+btn('繼續試用','close','primary full block');break
+case 'help':title='試用說明';body='<p class="note">這是互動原型，全部資料均屬虛構。相片只在本機處理，請用本人或已獲授權的證件。重新整理會重設今次試用，如要保留登記，請先選「本機草稿」加密儲存。</p><h3 class="block">填寫資料</h3><p>個案編號自動生成，登記人沿用示範帳號。日期預設為今天，按日期可補登。「我的任務」可切換示範帳號。選擇服務後，共用資料只需填一次。各部分下方可加手寫備註。點「待補」可跳到漏填的欄位。星號為示範填寫提示，資料未齊仍可交主管安排補件。</p><h3 class="block">分配跟進</h3><p>完成簽署後按「交給主管」，切換至「主管看板」，選取個案後按「按服務分配」或「全部交給一人」，亦可逐項改動同事、下一步和限期。</p><h3 class="block">接手任務</h3><p>確認分配後，選「查看前線任務」，點同事姓名和「查看任務」，再選「接手任務」和「記錄跟進」。</p><p class="hint block">「掃描身份證」支援本機 OCR，確認後會自動進入下一步。簽署、提交與同步為模擬，不會發出通知。</p>'+btn('繼續試用','close','primary full block');break
 case 'submit':title='核對登記';body=summary()+registrationDetails()+inkSummary(undefined,snapshotForTeam())+sub('跟進服務')+tip(s.services.map(n=>services[n]).join('、'))+(snapshotForTeam().f.follow.length?sub('下一步跟進行動')+tip(esc(snapshotForTeam().f.follow.join('；'))):'')+'<div class="note block">待辦 · '+(need().join('、')||'無')+'<br>此為內部跟進示範，未完成資料可稍後補填。</div>'+note('handoff','交接備註')+btn(offline?'離線暫存':'確認交給主管','submit','primary full block');break
 case 'todo':{
 title='待補資料';const missing=checkPaper().pending
 body=missing.length?missing.map(k=>btn(required[k]||'選擇服務','field:'+k,'full tight')).join(''):'目前所選服務的必填欄位已填妥。';break}
-case 'nav':title='登記目錄';body=nav()+(s.services.length?btn(handoffLabel(),'assign','primary full block'):'');break
+case 'nav':title='登記目錄';body=nav()+(s.services.length&&currentStep?btn(handoffLabel(),'assign','primary full block'):'');break
 case 'review':title='登記核對';body=registrationDetails()+inkSummary()+`<div class="note">${summary()}<div class="block">${esc(get('mobile')||get('home'))}</div></div>`+ (s.review?.length?readReview():s.services.map(k=>`<div class="rule"><strong>${services[k]}</strong><p>${detail(k)}</p></div>`).join('')+'<div class="rule hint">前線已查看的部分</div>'+s.seen.map(n=>names()[n]).join('、')+sub('下一步跟進行動')+esc((get('follow')||[]).join('；'))+tip(esc(get('docNote'))));break
-case 'scan':title='模擬辨識結果';body=`<div class="note"><div class="row">${portrait}<strong>陳美蘭　CHAN MEI LAN</strong></div><div class="block">女　1948-04-16　DEMO •••• (8)</div></div><p class="hint block">只使用虛構樣本，套用後可逐欄修正。</p>`+btn('確認並填入 5 項','apply','primary full block');break
+case 'scan':title='模擬辨識結果';body=`<div class="note"><div class="row">${portrait}<strong>陳美蘭　CHAN MEI LAN</strong></div><div class="block">女　1948-04-16　DEMO •••• (8)</div></div><p class="hint block">只使用虛構樣本，套用後可逐欄修正。</p>`+btn('確認填入並繼續','apply','primary full block');break
 case 'all':title='所有項目交給同一人';body=staff.map(x=>btn(icon('user')+x,'give:'+x,'full block')).join('');break
 case 'sign':title='模擬簽署 · 請畫記號';body='<canvas width="900" height="300" aria-label="試畫記號"></canvas><div class="row apart block">'+btn('清除','clear')+btn('確認試簽','signed:'+i,'primary')+'</div>';break
 case 'log':title='記錄跟進 · '+services[i];body=`<strong>${name()}　${s.who}</strong>`+q('result'+i,'本次結果','已聯絡|未接聽|等候文件|已完成')+note('log'+i,'跟進內容','例如，女兒下星期補交文件')+(get('result'+i)!=='已完成'?input('next'+i,'下次跟進日期','date'):'')+btn('儲存記錄','save:'+i,'primary full block');break
@@ -593,7 +601,7 @@ function mark(){if(!s.seen.includes(s.sec))s.seen.push(s.sec)}
 root.addEventListener('input',e=>{
 let el=e.target,k=el.dataset.key
 if(el.id==='visitDay'){
- if(el.value){s.f.date=el.value;syncAges()}
+ s.f.date=el.value;syncAges()
  return
 }
 if(!k)return
@@ -631,21 +639,27 @@ case 'inkSave':{
  toast=lines.length?'已加入本頁，離開前請儲存本機草稿':'此頁沒有手寫備註'
  inkEdit=null;modal='';break
 }
-case 'registration':modal='registration';break
-case 'account':case 'person':
+case 'person':
  worker=staff[i]
  for(const draft of Object.values(drafts))if(!submitted(draft))draft.f.rec=worker
- if(op==='person')keep=false
+ keep=false
  break
 case 'draft':if(s.view!==0&&!getDraft())return flash('請返回前線登記儲存草稿');modal='draft';break
 case 'saveDraft':case 'restoreDraft':case 'removeDraft':draftAction(op);return
-case 'real':
-if(submitted(drafts.blank)&&current==='blank')return flash('請點「新增登記」再拍攝下一位長者的證件')
-HKReader.start(vals=>{
- if(submitted(drafts.blank))drafts.blank=initial(true)
- current='blank';go(0);s.f.rec=worker;Object.assign(s.f,vals);s.sec=0;s.seen=s.seen.filter(n=>n!==0)
- s.step='main0';render();flash('已填入空白登記，請核對資料')
-});return
+case 'scan':case 'real':
+ if(!readyForDetails())return
+ if(submitted(s))return flash('此個案已提交，請使用「新增登記」')
+ if(op==='scan'){modal='scan';break}
+ if(current==='demo'&&!submitted(drafts.blank)&&(drafts.blank.services.length||drafts.blank.f.name||drafts.blank.f.eng))return flash('請切換到「空白登記」繼續，以保留已填資料')
+ HKReader.start(vals=>{
+  if(current==='demo'){
+   const {services, f}=s
+   drafts.blank=initial(true)
+   current='blank';go(0);s.services=[...services];s.f.date=f.date
+   s.step='main0';buildSteps()
+  }
+  applyIdentity(vals)
+ });return
 case 'phone':case 'pad':phone=op==='phone';break
 case 'demo':case 'blank':{
  current=op==='demo'?'demo':'blank'
@@ -663,13 +677,13 @@ case 'job':target=Number(b.dataset.do.split(':')[2]);s=pool[i];which=s.num==='01
 case 'manage':if(offline)return flash('請先恢復連線再管理任務');s=copy(pool[i]);which=s.num==='017'?'demo':'blank';s.view=1;s.offline=false;s.expanded=-1;keep=false;break
 case 'net':if(!navigator.onLine)return flash('裝置目前離線，連線後會自動更新');setOffline(!offline);return
 case 'field':openField(k);return
-case 'todo':case 'help':case 'nav':case 'scan':case 'all':case 'review':modal=op;break
+case 'todo':case 'help':case 'nav':case 'all':case 'review':modal=op;break
 case 'close':if(modal==='ink'&&inkEdit?.dirty&&!confirm('放棄尚未儲存的筆跡？'))return
-inkEdit=null;if(modal==='registration'&&!$('#visitDay').value)return flash('請選擇日期');modal='';break
+inkEdit=null;modal='';break
 case 'sign':modal='sign:'+i;break
 case 'clear':drawn=false;$('canvas').getContext('2d').clearRect(0,0,900,300);return
 case 'signed':if(!drawn)return flash('請先畫一個測試記號');s.signed[i]=true;s.f.signdate||=day();modal='';break
-case 'apply':Object.assign(s.f,idSample);modal='';toast='已填入 5 項示範資料，請核對';break
+case 'apply':applyIdentity(idSample);return
 case 'pick':{
 let v=b.dataset.val
 if(b.dataset.multi==='1'){
@@ -686,7 +700,7 @@ if(k==='follow'&&v!==verbs[0][0]){
 break}
 case 'sameContact':s.f.proxy=get('contact');s.f.proxyRelation=get('relation');s.f.proxyTel=get('tel');break
 case 'checkdoc':s.f['doc'+i]=['已收副本','已核對'].includes(get('doc'+i))?'未核對':'已核對';break
-case 'next':if(!s.services.length)return flash('請先選擇需要的服務');showStep(currentStep+1);return
+case 'next':showStep(currentStep+1);return
 case 'prev':showStep(currentStep-1);return
 case 'step':showStep(i);return
 
@@ -694,12 +708,14 @@ case 'svc':if(pool.some(r=>r.num===s.num&&r.services.includes(i))||s.jobs[i]?.lo
 s.services=has(i)?s.services.filter(x=>x!==i):[...s.services,i].sort();s.seen=s.seen.filter(n=>active().includes(n));s.sec=0;break
 
 case 'assign':
-if(!s.services.length){openField('service');return flash('請在基本資料選擇服務')}
+if(!readyForDetails())return
 if(!get('name').trim()&&!get('eng').trim()){openField('name');return flash('請先填寫姓名，或拍攝身份證')}
 mark();modal='submit';break
 case 'submit':{
 if(!s.services.length)return flash('請選擇需要分配的跟進服務')
 const record=snapshotForTeam()
+record.f.rec=pool.find(x=>x.num===record.num)?.f.rec||pending[record.num]?.f.rec||worker
+record.f.serial=record.num
 record.review=reviewSections()
 if(offline)pending[s.num]=record;else submitCase(record)
 modal='';s.view=5;keep=false;break}
