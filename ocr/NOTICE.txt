@@ -1,0 +1,11 @@
+Local OCR for CCSV demonstration
+Tesseract.js 6.0.1 (naptha), Apache-2.0, see LICENSE.md and *.LICENSE.txt
+Tesseract.js-core 6.1.2 (naptha), Apache-2.0, see LICENSE
+English and Traditional Chinese language models from @tesseract.js-data/eng
+and @tesseract.js-data/chi_tra 1.0.0 (4.0.0_best_int, gzip).
+Tesseract language data distributed under Apache-2.0.
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+https://github.com/naptha/tessdata
+https://github.com/tesseract-ocr/tessdata_best
+
