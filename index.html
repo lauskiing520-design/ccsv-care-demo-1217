@@ -241,7 +241,6 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .serviceButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 15px}
 #elder-flow .serviceButtons button{min-height:48px;padding:9px 5px;font-size:14px}
 #elder-flow .req{color:var(--warm);font-weight:700}
-#elder-flow .reqInfo{float:right;margin-top:2px;color:var(--warm)}
 #elder-flow .attention{outline:2px solid var(--brand);outline-offset:3px;border-radius:8px}
 #elder-flow .ocrQuick{justify-content:flex-start;border-bottom:1px solid var(--line);padding-bottom:13px}
 #elder-flow .paper .paperTitle{margin-top:0}
@@ -255,10 +254,6 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .paper .paperTitle{font-size:16px}
 #elder-flow .paper .partTitle{padding:9px 12px}
 }
-#elder-flow .formName{font-size:14px;color:var(--sub);margin:0 0 13px;line-height:1.4}
-#elder-flow .progressHead{display:flex;gap:12px;align-items:center;justify-content:space-between}
-#elder-flow .progressHead small:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-#elder-flow .meter{width:100%;height:4px;background:var(--line);margin:8px 0 16px;border-radius:4px}
 #elder-flow .meter i{display:block;height:100%;border-radius:4px;background:var(--brand)}
 #elder-flow .stageHeading{margin-bottom:14px}
 #elder-flow .wizardPane[hidden]{display:none!important}
@@ -290,10 +285,7 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .rail{width:clamp(198px,27%,255px)}
 #elder-flow .actions .primary.push{min-width:125px}
 @container(max-width:680px){
-#elder-flow .formName{font-size:13px;margin-bottom:8px}
-#elder-flow .progressHead small:first-child{font-size:12px}
 #elder-flow .stageHeading{margin-bottom:10px}
-#elder-flow .meter{margin:6px 0 10px}
 #elder-flow .pad:has(.paper){padding:13px 15px 24px}
 #elder-flow .serviceButtons{gap:7px;margin-bottom:10px}
 #elder-flow .serviceButtons button{padding:10px 8px;gap:7px;min-height:58px;font-size:14px}
@@ -324,11 +316,9 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .identity.mini small{flex:none}
 @container(max-width:400px){
  #elder-flow .identity.mini strong{font-size:13px}
- #elder-flow .progressHead{gap:5px}
 }
 @container(max-width:355px){
  #elder-flow .identity.mini small{font-size:11px}
- #elder-flow .progressHead small:last-child{font-size:12px}
 }
 #elder-flow .paper .visitDate{display:block;margin:22px 0;font-size:15px;font-weight:500;color:var(--ink)}
 #elder-flow #visitDay{width:100%;height:48px;margin-top:8px;text-align:left;color:var(--ink);background:var(--paper);font-size:16px}
@@ -337,7 +327,6 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .scanStart .plain{padding:8px 0;color:var(--brand);font-size:14px}
 #elder-flow .scanStart .row{margin-top:3px}
 #elder-flow .scanStart small{font-size:13px}
-#elder-flow .paper .wizardPane[data-pane="0"]{max-width:700px;margin:0 auto}
 #elder-flow .bankChoice{margin-top:6px;min-height:46px;width:100%;padding:9px 10px;justify-content:space-between;text-align:left;font-size:15px}
 #elder-flow .bankChoice svg{flex:none}
 #elder-flow .bankControl{font-size:15px;min-width:0}
@@ -360,11 +349,9 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
  #elder-flow .grid:has(.bankControl)>*{grid-column:1/-1}
  #elder-flow .signPair{margin:10px 0}
 }
-#elder-flow .progressCount{display:flex;align-items:center;gap:14px;flex-shrink:0}
-#elder-flow .progressCount .reqInfo{float:none;margin:0;font-size:12px}
-#elder-flow .stageHeading h2{font-size:23px;font-weight:750;line-height:1.4;letter-spacing:0;text-wrap:balance;word-break:normal}
+#elder-flow .stageHeading h2{font-size:24px;font-weight:750;line-height:1.4;letter-spacing:0;text-wrap:balance;word-break:normal}
 #elder-flow .stageHeading{gap:6px;margin-bottom:14px}
-#elder-flow .paper{--section-size:19px;--field-size:16px;--option-size:15px;--help-size:14px}
+#elder-flow .paper{--section-size:20px;--field-size:16px;--option-size:15px;--help-size:14px}
 #elder-flow .paper .paperSub,#elder-flow .paper .multiGroup .paperLabel{font-size:var(--section-size);color:var(--brand);line-height:1.45;font-weight:700;letter-spacing:.01em}
 #elder-flow .paper .paperSub{margin:26px 0 14px;padding-top:19px}
 #elder-flow .paper .paperLabel,#elder-flow .paper .grid label,#elder-flow .paper .wizardPane>label,#elder-flow .paper .block>label,#elder-flow .paper .visitDate,#elder-flow .signaturePanel strong{font-size:var(--field-size);font-weight:600;line-height:1.5;color:var(--ink)}
@@ -400,18 +387,57 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .levelRow .chips{display:grid;grid-template-columns:1fr 1fr;flex:1}
 #elder-flow .paper .levelRow button{justify-content:center;padding:8px}
 @container(max-width:680px){
- #elder-flow .stageHeading h2{font-size:clamp(18px,4.9cqw,21px);line-height:1.4}
- #elder-flow .paper{--section-size:17px;--field-size:15px;--option-size:14px;--help-size:13px}
+ #elder-flow .stageHeading h2{font-size:21px;line-height:1.38}
+ #elder-flow .paper{--section-size:18px;--field-size:15px;--option-size:14px;--help-size:13px}
  #elder-flow .paper .paperSub{margin:22px 0 12px;padding-top:16px}
  #elder-flow .paper .stageHeading{margin-bottom:16px}
  #elder-flow .paper .chips button{padding:9px 10px;font-size:14px}
  #elder-flow .paper .benefitGroup .chips button{font-size:15px;padding:12px;gap:10px}
  #elder-flow .benefitText small{font-size:13px}
  #elder-flow .paper .grid>.customChoice{grid-column:1/-1}
- #elder-flow .progressHead small{font-size:12px;line-height:1.4}
- #elder-flow .progressCount{gap:10px}
  #elder-flow .paper .sharedTitle .reuse{font-size:13px}
 
+}
+#elder-flow .progressHead{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+#elder-flow .progressCount{font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
+#elder-flow .meter{flex:1;height:4px;background:var(--line);border-radius:4px}
+#elder-flow .paper .progressHead .reqInfo{color:var(--warm);font-size:12px;white-space:nowrap}
+#elder-flow .spouseHeading{padding-bottom:6px}
+#elder-flow .spouseScan{min-height:44px;gap:7px;border-color:transparent;background:var(--soft);color:var(--brand);font-size:14px;font-weight:600;padding:8px 12px}
+@container(max-width:680px){
+ #elder-flow .progressHead{gap:10px;margin-bottom:14px}
+ #elder-flow .progressCount{font-size:12px}
+ #elder-flow .paper .spouseHeading{gap:6px}
+ #elder-flow .spouseScan{padding:8px 10px}
+}
+@container(max-width:354px){
+ #elder-flow .stageHeading h2{font-size:20px}
+}
+#elder-flow .srOnly{position:absolute;clip-path:inset(50%);white-space:nowrap;overflow:hidden;width:1px;height:1px}
+#elder-flow .paper .personCount,#elder-flow .paper .money{position:relative;color:var(--ink);font-size:var(--field-size);font-weight:600}
+#elder-flow .paper .personCount input,#elder-flow .paper .money input{height:46px;font-weight:400;font-variant-numeric:tabular-nums}
+#elder-flow .personCount span:not(.req),#elder-flow .money span:not(.req){position:absolute;bottom:0;line-height:46px;font-size:14px;font-weight:500;color:var(--sub);pointer-events:none}
+#elder-flow .personCount input{padding-right:40px}
+#elder-flow .personCount span:not(.req){right:14px}
+#elder-flow .money span:not(.req){left:12px}
+#elder-flow .money input{padding-left:56px}
+#elder-flow .moneyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;align-items:end;margin-top:14px}
+#elder-flow .moneyGrid .money:last-child:nth-child(odd){grid-column:1/-1}
+#elder-flow .total{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);color:var(--brand);font-size:var(--field-size);padding:14px 15px;margin-top:16px}
+#elder-flow .total strong{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#elder-flow .memberHead,#elder-flow .memberLine{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.45fr);gap:10px;align-items:center;font-size:var(--field-size)}
+#elder-flow .memberHead{margin-top:16px}
+#elder-flow .memberHead strong{font-weight:600}
+#elder-flow .memberLine{margin-top:10px}
+#elder-flow .memberLine>span{text-align:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+#elder-flow .memberLine :is(input,select){margin:0;height:46px}
+#elder-flow .memberLine .relationDetail{grid-column:2/-1}
+#elder-flow .memberLine .relationDetail input{margin-top:5px}
+#elder-flow .memberLine.applicant>div,#elder-flow .memberLine input[readonly]{background:var(--base);border:1px solid transparent;border-radius:9px;padding:10px 11px;color:var(--ink);font-size:16px;min-height:46px;overflow-wrap:anywhere}
+@container(max-width:680px){
+ #elder-flow .moneyGrid{grid-template-columns:1fr}
+ #elder-flow .memberHead,#elder-flow .memberLine{gap:8px;grid-template-columns:18px minmax(0,1fr) minmax(0,1.35fr)}
+ #elder-flow .memberLine select{padding-left:7px;padding-right:2px}
 }
 </style>
 <script src="./ocr/tesseract.min.js"></script>

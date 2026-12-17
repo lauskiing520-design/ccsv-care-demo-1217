@@ -44,7 +44,7 @@ function checkPaper(){
   keys.add(k)
   if(!required[k])continue
   const host=el.closest('label')||el.closest('.bankControl')?.querySelector('.paperLabel')||el.closest('.block').querySelector('.paperLabel')||el.closest('.block')
-  if(k!=='name'&&k!=='home'&&!host.querySelector('.req')){const star=document.createElement('span');star.className='req';star.textContent=' *';star.setAttribute('aria-label','必填');const control=host.querySelector('input,select,.chips');if(control&&control.parentNode===host)host.insertBefore(star,control);else host.append(star)}
+  if(k!=='name'&&k!=='home'&&!el.closest('.memberLine')&&!host.querySelector('.req')){const star=document.createElement('span');star.className='req';star.textContent=' *';star.setAttribute('aria-label','必填');const control=host.querySelector('input,select,.chips');if(control&&control.parentNode===host)host.insertBefore(star,control);else host.append(star)}
   const ok=String(valueOfField(k)).trim()||(k==='name'&&get('eng').trim())||(k==='home'&&get('mobile').trim())
   if(!ok&&!(k==='bank'&&get('bank')==='其他'))pending.push(k)
  }
@@ -79,6 +79,8 @@ function reviewSections(){
    if(context&&label!==context&&!label.startsWith(context))label=context+' · '+label
    let value=choices?[...choices.querySelectorAll('[aria-pressed="true"]')].map(b=>(b.querySelector('.optionText')||b).textContent.trim()).join('、'):get(key)
    if(['id','sid','account'].includes(key))value='••••'+value.slice(-3)
+   if(key==='family')value+=' 人'
+   if(el.closest('.money'))value='HK$ '+value
    if(value)fields.push([label,value])
   }
   if(fields.length)groups.push({title:steps[i].title,fields})
@@ -164,7 +166,7 @@ grid(input('id','香港身份證號碼'),input('dob','出生日期','date'))+
  sub('居住及婚姻狀況')+row('live','居住狀況',['獨居','兩老同住','與家人同住'])+(get('live')==='與家人同住'?choice('count','共（人）',people.slice(1),'其他人數'):'')+
  row('house','房屋類型',['公屋','居屋','私人樓宇',['劏房／板間房','劏房 / 板間房']])+tip('影響服務編配及家庭入息計算')+
  row('marry','婚姻狀況',['單身 / 未婚','已婚','喪偶','離婚 / 分居'])+(has(3)?tip('長生津按「單身」或「夫婦」合併計算入息資產'):'')+
- (get('marry')==='已婚'?sub('配偶資料')+grid(input('spouse','姓名'),input('sid','身份證'),input('sdob','出生日期','date'),get('sdob')?ageOutput('spouseAge','年齡',spouseYears()):input('spouseAge','年齡（歲）','number'))+(has(3)?tip('即使配偶未滿 65 歲，申請長生津仍須申報配偶資料'):''):'')+
+ (get('marry')==='已婚'?'<div class="sharedTitle spouseHeading"><h3 class="paperSub">配偶資料</h3>'+btn(icon('scan-line',18)+' 掃描配偶身份證','spouseScan','spouseScan')+'</div>'+grid(input('spouse','姓名'),input('sid','身份證'),input('sdob','出生日期','date'),get('sdob')?ageOutput('spouseAge','年齡',spouseYears()):input('spouseAge','年齡（歲）','number'))+(has(3)?tip('即使配偶未滿 65 歲，申請長生津仍須申報配偶資料'):''):'')+
  sub('第二聯絡人 / 家屬')+grid(input('contact','姓名'),choice('relation','關係',relations,'其他關係'),input('tel','電話','tel'))+
  tip('陪同跨境參觀 / 就診或代辦申請聯絡用')+
  (has(2)||has(3)?reuseContact('linkProxy','緊急聯絡人 / 代理人')+
@@ -230,18 +232,46 @@ function assess(){
  ['混合模式','混合模式（日間中心 + 家居上門服務）'],
  ['輔助科技租借','輔助科技產品租借（輪椅、護理床、防跌感應器等）']],true)
 }
+function memberRows(){
+ const total=Number(get('family'))
+ if(!Number.isInteger(total)||total<1)return ''
+ if(total>999)return note('members','成員姓名及關係')
+ const applicant='<div class="memberLine applicant"><span>1</span><div>申請人</div><div>'+name()+'</div></div>'
+ let rows=''
+ for(let i=2;i<=total;i++){
+  const key='memberRelation'+i,k='memberName'+i
+  required[key]='成員 '+i+' 關係';required[k]='成員 '+i+' 姓名'
+  const spouse=get(key)==='配偶'&&get('marry')==='已婚'&&get('spouse').trim()
+  const choices=['配偶','兒子','女兒','其他']
+  const relation='<label><span class="srOnly">成員 '+i+' 關係</span><select data-key="'+key+'" data-member="'+i+'" aria-label="成員 '+i+' 關係"><option value="">請選擇</option>'+choices.map(v=>'<option '+(get(key)===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+  if(spouse){s.f[k]=spouse;s.autoMembers||={};s.autoMembers[i]=true}
+  else if(s.autoMembers?.[i]){delete s.f[k];delete s.autoMembers[i]}
+  const member='<label><span class="srOnly">成員 '+i+' 姓名</span><input data-key="'+k+'" aria-label="成員 '+i+' 姓名" autocomplete="off" maxlength="80" placeholder="姓名" value="'+esc(get(k))+'" '+(spouse?'readonly':'')+'></label>'
+  rows+='<div class="memberLine"><span>'+i+'</span>'+relation+member+(get(key)==='其他'?'<div class="relationDetail">'+input(key+'Other','成員 '+i+' 其他關係')+'</div>':'')+'</div>'
+ }
+ return '<div class="memberHead"><span></span><strong>關係 <span class="req">*</span></strong><strong>姓名 <span class="req">*</span></strong></div>'+applicant+rows
+}
+function household(){
+ return sub('同住核心家庭成員資料')+
+ '<label class="personCount">同住核心家庭成員總數（連申請人）<input data-key="family" type="text" maxlength="3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="請輸入人數" value="'+esc(get('family'))+'"><span>人</span></label>'+
+ tip('包括申請人、配偶及未婚子女。')+
+ '<div id="memberRows">'+memberRows()+'</div>'+
+ (get('members')&&Number(get('family'))<=999?note('members','成員姓名及關係（原有記錄）'):'')
+}
+function money(k,label){
+ return '<label class="money">'+label+'<input data-key="'+k+'" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(get(k))+'" autocomplete="off"><span>HK$</span></label>'
+}
 function finance(){
-
-return divider('income',names()[4])+tip('註：申請「長生津」只計長者個人 / 夫婦；申請「CCSV」計同住核心家庭成員。如已領取綜援或長生津，申請 CCSV 可豁免審查。')+
-(has(2)?sub('同住核心家庭成員資料')+tip('包括配偶及未婚子女')+
-grid(choice('family','同住核心家庭成員總數（連申請人）：人',people,'其他人數'),input('members','成員姓名及關係')):'')+
-sub('每月總入息')+
-grid(input('income','工作 / 退休金 / 長俸：HK$','number'),input('rent','租金 / 年金 / 其他：HK$','number'))+
-'<div class="total block">'+('每月總入息')+'：<strong id="ef-income">'+amount(['income','rent'])+'</strong></div>'+
-tip('註：子女家用、政府津貼一般不計入長生津入息')+
-sub('總資產淨值')+
-grid(input('savings','銀行存款 / 定期：HK$','number'),input('stocks','股票 / 基金 / 保險現金價值：HK$','number'),input('houseval','非自住物業：HK$','number'))+
-'<div class="total block">'+('總資產：')+'<strong id="ef-total">'+amount(['savings','stocks','houseval'])+'</strong></div>'+tip('註：自住物業及自用骨灰龕位一般獲豁免計算')
+ const basis=has(2)&&has(3)?'長生津按長者個人或夫婦計算，CCSV 按同住核心家庭成員計算。':has(2)?'CCSV 按同住核心家庭成員計算。':'長生津按長者個人或夫婦計算。'
+ return divider('income',names()[4])+
+ (has(2)?household():'')+
+ sub('每月總入息')+tip(basis)+
+ '<div class="moneyGrid">'+money('income','工作 / 退休金 / 長俸')+money('rent','租金 / 年金 / 其他')+'</div>'+
+ '<div class="total block"><span>每月總入息</span><strong id="ef-income">'+amount(['income','rent'])+'</strong></div>'+
+ (has(3)?tip('子女家用、政府津貼一般不計入長生津入息。'):'')+
+ sub('總資產淨值')+
+ '<div class="moneyGrid">'+money('savings','銀行存款 / 定期')+money('stocks','股票 / 基金 / 保險現金價值')+money('houseval','非自住物業')+'</div>'+
+ '<div class="total block"><span>總資產</span><strong id="ef-total">'+amount(['savings','stocks','houseval'])+'</strong></div>'+tip('自住物業及自用骨灰龕位一般獲豁免計算。')
 }
 const docs=()=>[has(2)||has(3)?'長者（及配偶）香港身份證副本':'香港身份證','配偶香港身份證副本','回鄉證','住址證明（最近三個月水電煤 / 銀行月結單）','長者個人銀行存摺首頁 / 月結單副本（長生津必填）','眼科覆診紙','最近三個月銀行結餘紀錄','醫療報告 / 覆診紙']
 const actions=['安排內地醫院參觀團','安排內地醫院眼科就診','協助填寫並遞交「長者生活津貼（長生津）」申請表（SSA-1）','轉介地區長者中心（DE/NEC）或綜合家庭服務中心（IFSC）社工進行「統一評估」及申請 CCSV','聯絡現有跟進社工遞交 CCSV 申請表']
@@ -289,10 +319,13 @@ function showStep(index){
 function form(){
  const here=steps[currentStep]
  const first=currentStep===0
- return '<div class="paper">'+(first?'<div class="formName">'+formTitle+'</div>':'')+
- '<div class="progressHead"><small>'+(here.title===names()[here.section]?'登記':names()[here.section])+'</small><small class="progressCount"><span class="reqInfo">* 必填</span>'+(s.services.length?(currentStep+1)+' / '+steps.length:'請先選擇服務')+'</small></div>'+
+ const title=here.key==='exam'?here.title.replace('內地醫院參觀 / 就診意向','<span class="titlePart">內地醫院參觀 / 就診意向</span>'):here.title
+ const counter=s.services.length?(currentStep+1)+' / '+steps.length:'請先選擇服務'
+ return '<div class="paper">'+
+ '<div class="progressHead"><small class="progressCount">'+counter+'</small>'+
  '<div class="meter"><i style="width:'+(s.services.length?(currentStep+1)/steps.length*100:0)+'%"></i></div>'+
- '<div class="row apart stageHeading"><h2>'+here.title+'</h2>'+(first?'<small>可多選</small>':'')+'</div>'+
+ '<small class="reqInfo">* 必填</small></div>'+
+ '<div class="row apart stageHeading"><h2>'+title+'</h2>'+(first?'<small>可多選</small>':'')+'</div>'+
  steps.map((p,n)=>'<section class="wizardPane" data-pane="'+n+'" '+(n===currentStep?'':'hidden')+'>'+p.html+'</section>').join('')+'</div>'
 }
 function nav(){
@@ -365,7 +398,7 @@ let picked=multi?(get(k)||[]).includes(v):get(k)===v
 return btn((syms[i]?icon(syms[i],24):'')+v+(picked?' <span class="mark">'+icon('check',15)+'</span>':''),'pick:'+k+':'+i,picked?'chosen':'',`aria-pressed="${picked}" data-val="${v}" data-multi="${+multi}"`)
 }).join('')}</div></div>`
 }
-const amount=(keys)=>keys.some(k=>get(k)!=='')?'HK$ '+keys.reduce((v,k)=>v+Number(get(k)),0).toLocaleString('en-HK'):'未填'
+const amount=(keys)=>keys.some(k=>get(k)!=='')?'HK$ '+keys.reduce((v,k)=>v+Number(get(k)),0).toLocaleString('en-HK',{maximumFractionDigits:2}):'未填'
 function quickScan(){
  return '<div class="scanStart">'+btn(icon('scan-line',23)+' 掃描身份證','real','primary full')+
  '<div class="row apart"><small data-ocr-status>'+HKReader.status+'</small>'+btn('試填示例','scan','plain')+'</div></div>'
@@ -518,6 +551,7 @@ async function draftAction(op){
    d.f.serial=r.num
    d.f.date||=day()
    d.f.rec=worker
+   if(d.f.family==='其他'){d.f.family=d.f.familyOther||'';delete d.f.familyOther}
    if(d.f.bank&&!banks.includes(d.f.bank)){d.f.bankOther=d.f.bank;d.f.bank='其他'}
    if(pool.some(x=>x.num===r.num)||pending[r.num]){err.textContent='這宗登記已提交或等候同步，請先重新整理再讀取草稿。';return}
    if(!submitted(drafts[d.current])&&d.current==='blank'&&(drafts.blank.services.length||drafts.blank.f.name||drafts.blank.f.eng)&&!confirm('要用草稿取代目前正在填寫的登記嗎？')){err.textContent='';return}
@@ -566,7 +600,7 @@ let [kind,index]=modal.split(':'),i=+index,body='',title=''
 switch(kind){
 case 'bankPicker':title='選擇銀行';body=bankMenu();break
 case 'draft':title='本機草稿';body=draftSheet();break
-case 'help':title='試用說明';body='<p class="note">這是互動原型，全部資料均屬虛構。相片只在本機處理，請用本人或已獲授權的證件。重新整理會重設今次試用，如要保留登記，請先選「本機草稿」加密儲存。</p><h3 class="block">填寫資料</h3><p>個案編號自動生成，登記人沿用示範帳號。日期預設為今天，按日期可補登。「我的任務」可切換示範帳號。選擇服務後，共用資料只需填一次。簽署可在最後一頁直接落筆。點「待補」可跳到漏填的欄位。星號為示範填寫提示，資料未齊仍可交主管安排補件。</p><h3 class="block">分配跟進</h3><p>完成簽署後按「提交登記」，切換至「主管看板」，選取個案後按「按服務分配」或「全部交給一人」，亦可逐項改動同事、下一步和限期。</p><h3 class="block">接手任務</h3><p>確認分配後，選「查看前線任務」，點同事姓名和「查看任務」，再選「接手任務」和「記錄跟進」。</p><p class="hint block">「掃描身份證」支援本機 OCR，確認後會自動進入下一步。簽署、提交與同步為模擬，不會發出通知。</p>'+btn('繼續試用','close','primary full block');break
+case 'help':title='試用說明';body='<p class="note">這是互動原型，全部資料均屬虛構。相片只在本機處理，請用本人或已獲授權的證件。重新整理會重設今次試用，如要保留登記，請先選「本機草稿」加密儲存。</p><h3 class="block">填寫資料</h3><p>個案編號自動生成，登記人沿用示範帳號。日期預設為今天，按日期可補登。選「已婚」後可另行掃描配偶身份證。「我的任務」可切換示範帳號。選擇服務後，共用資料只需填一次。簽署可在最後一頁直接落筆。點「待補」可跳到漏填的欄位。星號為示範填寫提示，資料未齊仍可交主管安排補件。</p><h3 class="block">分配跟進</h3><p>完成簽署後按「提交登記」，切換至「主管看板」，選取個案後按「按服務分配」或「全部交給一人」，亦可逐項改動同事、下一步和限期。</p><h3 class="block">接手任務</h3><p>確認分配後，選「查看前線任務」，點同事姓名和「查看任務」，再選「接手任務」和「記錄跟進」。</p><p class="hint block">「掃描身份證」支援本機 OCR，確認後會自動進入下一步。簽署、提交與同步為模擬，不會發出通知。</p>'+btn('繼續試用','close','primary full block');break
 case 'submit':title='核對登記';body=summary()+registrationDetails()+sub('跟進服務')+tip(s.services.map(n=>services[n]).join('、'))+(snapshotForTeam().f.follow.length?sub('下一步跟進行動')+tip(esc(snapshotForTeam().f.follow.join('；'))):'')+'<div class="note block">待辦 · '+(need().join('、')||'無')+'<br>此為內部跟進示範，未完成資料可稍後補填。</div>'+note('handoff','交接備註')+btn(offline?'離線暫存':'確認提交','submit','primary full block');break
 case 'todo':{
 title='待補資料';const missing=checkPaper().pending
@@ -658,10 +692,18 @@ if(el.id==='visitDay'){
  return
 }
 if(!k)return
+if(k==='family'){
+ el.value=el.value.replace(/[^0-9]/g,'').replace(/^0+/,'')
+ s.f.family=el.value
+ $('#memberRows').innerHTML=memberRows()
+ checkPaper()
+ return
+}
 s.f[k]=el.value
 if(['contact','relation','relationOther','tel'].includes(k)){
  for(const item of root.querySelectorAll('.linkedContact'))item.outerHTML=copiedContact()
 }
+if(!s.view&&['spouse','name','eng'].includes(k)&&$('#memberRows'))$('#memberRows').innerHTML=memberRows()
 if(!s.view)checkPaper()
 if($('#ef-age'))$('#ef-age').textContent=age()||'（　歲）'
 if(k==='sdob'||k==='spouseAge'){
@@ -676,7 +718,15 @@ const mini=$('.identity.mini strong');if(mini)mini.textContent=(get('name')||get
 }
 if($('#ef-income')){$('#ef-income').textContent=amount(['income','rent']);$('#ef-total').textContent=amount(['savings','stocks','houseval'])}
 })
-root.addEventListener('change',e=>{let k=e.target.dataset.key;if(e.target.dataset.choice){s.f[k]=e.target.value;render(true);if(get(k)==='其他')$('[data-key="'+k+'Other"]')?.focus();return}
+root.addEventListener('change',e=>{let k=e.target.dataset.key;if(e.target.dataset.member){
+ const i=e.target.dataset.member
+ s.f[k]=e.target.value
+ $('#memberRows').innerHTML=memberRows()
+ checkPaper()
+ if(get(k)==='其他')$('[data-key="'+k+'Other"]')?.focus()
+ return
+}
+if(e.target.dataset.choice){s.f[k]=e.target.value;render(true);if(get(k)==='其他')$('[data-key="'+k+'Other"]')?.focus();return}
 if(/^(owner|due|prio|doc\d)/.test(k))render(true)})
 root.addEventListener('click',e=>{
 let b=e.target.closest('button[data-do]');if(!b)return
@@ -696,6 +746,17 @@ case 'person':
  break
 case 'draft':if(s.view!==0&&!getDraft())return flash('請返回前線登記儲存草稿');modal='draft';break
 case 'saveDraft':case 'restoreDraft':case 'removeDraft':draftAction(op);return
+case 'spouseScan':{
+ if(get('marry')!=='已婚'||s.view!==0)return
+ const record=s
+ HKReader.start(values=>{
+  if(s!==record||get('marry')!=='已婚'||s.view!==0)return
+  Object.assign(s.f,{spouse:values.name,sid:values.id,sdob:values.dob,spouseAge:years(values.dob)})
+  render(true)
+  flash('已填入配偶資料，請核對')
+ },{spouse:true,applicantId:get('id')})
+ return
+}
 case 'scan':case 'real':
  if(!readyForDetails())return
  if(submitted(s))return flash('此個案已提交，請使用「新增登記」')

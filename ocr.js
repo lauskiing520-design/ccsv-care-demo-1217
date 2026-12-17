@@ -116,9 +116,10 @@ function band(card,key,mode=0){
  tmp.width=0
  return out
 }
-async function read(w,card,update){
+async function read(w,card,update,spouse){
  const vals={variants:[]},checks={id:idValue,dob:dateValue,eng:english,name:t=>t.replace(/[^\u3400-\u9fff]/g,'').slice(0,8),sex:t=>({M:'男',F:'女'})[t.trim().toUpperCase()]||''}
  for(const key of ['id','dob','sex','eng','name']){
+ if(spouse&&key==='sex')continue
  update('正在本機辨識'+labels[fields.indexOf(key)]+'…')
  if(key==="name")await w.reinitialize("chi_tra",1);else if(key==="id")await w.reinitialize("eng",1)
  const whitelist={id:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()',dob:'0123456789-/',sex:'MF',eng:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz, '-",name:''}
@@ -148,15 +149,16 @@ async function read(w,card,update){
  return vals
 }
 let current=null
-function start(apply){
+function start(apply,{spouse=false,applicantId=''}={}){
  if(current)return
  const session={urls:[],closed:false,worker:null}
  current=session
  let stream=null,picture=null,assets,dx=0,dy=0,scale=1,rotation=0,turn=0,request=0
  const dlg=document.createElement('dialog')
  dlg.id='hk-dialog';dlg.lang='zh-HK'
- dlg.setAttribute('aria-label','香港身份證本機辨識')
- dlg.innerHTML='<header><strong>香港身份證 · 本機辨識</strong><button id="hk-close">關閉</button></header><section></section>'
+ const heading=spouse?'配偶身份證 · 本機辨識':'香港身份證 · 本機辨識'
+ dlg.setAttribute('aria-label',heading)
+ dlg.innerHTML='<header><strong>'+heading+'</strong><button id="hk-close">關閉</button></header><section></section>'
  document.body.append(dlg)
  const body=dlg.querySelector('section')
  const stop=()=>{request++;stream?.getTracks().forEach(t=>t.stop());stream=null}
@@ -254,7 +256,7 @@ function start(apply){
  busy('啟動本機識別引擎…')
  try{
  const w=session.worker||await limit(engine(assets,session),42000)
- const vals=await limit(read(w,card,msg),55000)
+ const vals=await limit(read(w,card,msg,spouse),55000)
  if(!session.closed)review(vals)
  }catch{if(!session.closed){session.worker?.terminate();session.worker=null;choices('此裝置未能完成辨識。請關閉其他分頁後重試，或改為手填。')}}
  finally{card.width=0}
@@ -262,19 +264,25 @@ function start(apply){
  paint()
  }
  function review(vals){
- const count=fields.filter(k=>vals[k]).length
+ const keys=spouse?['name','dob','id']:fields
+ const titles=spouse?['配偶姓名','出生日期','身份證號碼']:labels
+ if(spouse){
+  vals.name=vals.name||vals.eng||''
+  vals.variants=[...new Set([vals.name,...vals.variants,vals.eng].filter(Boolean))]
+ }
+ const count=keys.filter(k=>vals[k]).length
  body.innerHTML=`<div class="hk-tip">${count?'讀到 '+count+' 項候選資料，請逐項核對。':'未讀到清晰資料，請調整卡面或重拍。'} 未讀到的欄位會留空。</div>
  <canvas width="960" height="605" id="hk-view"></canvas>
- <div class="hk-fields">${fields.map((key,i)=>`<label>${labels[i]}${key==='sex'?'<select id="hk-sex"><option value="">未辨識</option><option>男</option><option>女</option></select>':`<input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" type="${key==='dob'?'date':'text'}" id="hk-${key}" placeholder="未辨識">`}</label>`).join('')}</div>
+ <div class="hk-fields">${keys.map((key,i)=>`<label>${titles[i]}${key==='sex'?'<select id="hk-sex"><option value="">未辨識</option><option>男</option><option>女</option></select>':`<input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" type="${key==='dob'?'date':'text'}" id="hk-${key}" placeholder="未辨識">`}</label>`).join('')}</div>
  <div id="hk-candidates"></div><small id="hk-hint"></small>
  <div class="hk-row"><button id="hk-adjust">重新對齊</button><button id="hk-new">重拍</button></div>
- <label class="hk-check"><input type="checkbox" id="hk-ok">已核對，填入空白登記並替換身份欄位</label>
- <button id="hk-use" class="hk-main" disabled>確認填入登記表</button>`
+ <label class="hk-check"><input type="checkbox" id="hk-ok">${spouse?'已核對，僅替換配偶姓名、出生日期及身份證號碼':'已核對，填入空白登記並替換身份欄位'}</label>
+ <button id="hk-use" class="hk-main" disabled>${spouse?'確認填入配偶資料':'確認填入登記表'}</button>`
  paint()
- for(const key of fields)$('hk-'+key).value=vals[key]||''
+ for(const key of keys)$('hk-'+key).value=vals[key]||''
  if(vals.variants.length>1){
  const list=$('hk-candidates')
- list.textContent='姓名讀法不一致，請選擇或手動更正。'
+ list.textContent=spouse?'選擇配偶姓名，或在上方更正。':'姓名讀法不一致，請選擇或手動更正。'
  for(const variant of vals.variants){
  const button=document.createElement('button')
  button.textContent=variant;button.type='button'
@@ -285,15 +293,16 @@ function start(apply){
  }
  const check=()=>{
  const value=$('hk-id').value.trim()
- $('hk-hint').textContent=value&&!validId(value)?'證號格式或校驗碼不符，請對照原證更正，或留空手填。':'此版不會查驗證件真偽。'
- $('hk-use').disabled=!$('hk-ok').checked||!fields.some(k=>$('hk-'+k).value.trim())||!!(value&&!validId(value))
+ const duplicate=spouse&&value&&idValue(value)&&idValue(value)===idValue(applicantId)
+ $('hk-hint').textContent=duplicate?'這是長者本人的證號，請核對配偶身份證。':value&&!validId(value)?'證號格式或校驗碼不符，請對照原證更正，或留空手填。':'此版不會查驗證件真偽。'
+ $('hk-use').disabled=!$('hk-ok').checked||!!duplicate||!keys.some(k=>$('hk-'+k).value.trim())||!!(value&&!validId(value))
  }
  body.oninput=e=>{if($('hk-use')){if(e.target.id!=='hk-ok')$('hk-ok').checked=false;check()}}
  check()
  $('hk-adjust').onclick=adjust;$('hk-new').onclick=()=>choices()
  $('hk-use').onclick=()=>{
  if($('hk-use').disabled)return
- const v=Object.fromEntries(fields.map(k=>[k,$('hk-'+k).value.trim()]))
+ const v=Object.fromEntries(keys.map(k=>[k,$('hk-'+k).value.trim()]))
  v.id=idValue(v.id)
  done();apply(v)
  }
