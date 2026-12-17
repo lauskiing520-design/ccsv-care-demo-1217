@@ -349,6 +349,40 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .scanStart .row{margin-top:3px}
 #elder-flow .scanStart small{font-size:13px}
 #elder-flow .paper .wizardPane[data-pane="0"]{max-width:700px;margin:0 auto}
+#elder-flow .penField{position:relative;min-width:0}
+#elder-flow .paper .penField input{height:46px;padding-right:45px}
+#elder-flow .paper .penField textarea{padding-right:46px;min-height:86px;display:block}
+#elder-flow .paper .fieldPen{position:absolute;right:1px;bottom:1px;width:42px;min-height:44px;height:44px;background:transparent;border:0;padding:0;color:var(--brand);border-radius:8px}
+#elder-flow .paper .fieldPen:hover,#elder-flow .fieldPen.saved{background:var(--soft)}
+#elder-flow .paper .fieldPen.saved:after{content:"";position:absolute;right:5px;top:5px;background:var(--brand);border-radius:50%;width:6px;height:6px}
+#elder-flow .paper .longText .fieldPen{top:30px;bottom:auto}
+#elder-flow .paper .penField .strokeThumb{pointer-events:none;position:absolute;left:5px;right:46px;bottom:4px;height:38px}
+#elder-flow .penField .strokeThumb svg{border:0;width:100%;height:100%}
+#elder-flow .paper .longText .strokeThumb{height:66px}
+#elder-flow .penField:has(:focus,:is(input,textarea):not(:placeholder-shown)) .strokeThumb{display:none}
+#elder-flow .paper .block+.penField{margin-top:12px}
+#elder-flow .bankChoice{margin-top:6px;min-height:46px;width:100%;padding:9px 10px;justify-content:space-between;text-align:left;font-size:15px}
+#elder-flow .bankChoice svg{flex:none}
+#elder-flow .bankControl{font-size:15px;min-width:0}
+#elder-flow .bankList{display:grid;gap:6px;margin-top:12px;overflow:auto;max-height:52dvh}
+#elder-flow .bankList button{justify-content:flex-start;text-align:left;min-height:50px;gap:12px}
+#elder-flow .bankList button[hidden]{display:none}
+#elder-flow .bankList span{flex:1}
+#elder-flow .bankList svg{color:var(--brand)}
+#elder-flow .signPair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+#elder-flow .signaturePanel{min-width:0}
+#elder-flow .signaturePanel strong{font-weight:600;font-size:15px}
+#elder-flow .signaturePanel button{font-size:13px;padding:6px;color:var(--brand)}
+#elder-flow .signArea{position:relative}
+#elder-flow .signArea canvas{width:100%;height:auto;aspect-ratio:1000/422;cursor:crosshair;touch-action:none;background:#fff;border:1px solid #c4d3d7;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#elder-flow .signArea::after{content:"";position:absolute;left:8%;right:8%;bottom:18%;border-bottom:1px dashed #c6d2d9;pointer-events:none}
+#elder-flow .signArea span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;letter-spacing:2px;color:#748794;pointer-events:none}
+#elder-flow .signArea.filled span,#elder-flow .signArea.filled::after{display:none}
+@container(max-width:900px){#elder-flow .signPair{grid-template-columns:1fr;gap:8px}}
+@container(max-width:680px){
+ #elder-flow .paper .grid>.penField:last-child:nth-child(odd),#elder-flow .paper .grid:has(input[type=number])>.penField,#elder-flow .grid:has(.bankControl)>*{grid-column:1/-1}
+ #elder-flow .signPair{margin:10px 0}
+}
 </style>
 <script src="./ocr/tesseract.min.js"></script>
 <script src="./ocr.js"></script>
