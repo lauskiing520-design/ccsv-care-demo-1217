@@ -1,6 +1,6 @@
 'use strict';
 // Cache only fixed application files. No runtime writes, image data or OCR results.
-const prefix='ccsv-1217-hkid-', version=prefix+'v8'
+const prefix='ccsv-1217-hkid-', version=prefix+'v9'
 const files=['./','app.js','ocr.js','ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-lstm.wasm.js','ocr/chi_tra.bin','ocr/eng.bin']
 const href=p=>new URL(p,self.registration.scope).href
 const known=new Set(files.map(href))
