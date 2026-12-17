@@ -224,11 +224,9 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 #elder-flow .paper .block+label{margin-top:12px}
 #elder-flow .paperConsent{padding:15px;background:var(--base);font-size:15px;line-height:1.8;margin-top:22px;border-radius:12px}
 #elder-flow .rail .navitem{line-height:1.55;letter-spacing:0}
-#elder-flow .books{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 14px}
-#elder-flow .books button{font-size:14px;padding:8px 10px}
 #elder-flow .paper :is(input,select,textarea){min-width:0;max-width:100%}
 #elder-flow .paper label{overflow-wrap:anywhere}
-@container(max-width:620px){#elder-flow .books{display:grid;grid-template-columns:1fr 1fr}
+@container(max-width:620px){
 #elder-flow .paperTitle{font-size:17px}
 #elder-flow .partTitle{font-size:16px}
 #elder-flow .paper .grid{grid-template-columns:1fr}
@@ -239,6 +237,24 @@ body{background:light-dark(#edf3f5,#0d151b);margin:0}
 }
 #elder-flow .paperColumns,#elder-flow .continueID{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
 #elder-flow .paperColumns{border-bottom:1px solid var(--line);padding-bottom:9px}
+#elder-flow .servicePick{margin:14px 0 12px}
+#elder-flow .serviceButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 15px}
+#elder-flow .serviceButtons button{min-height:48px;padding:9px 5px;font-size:14px}
+#elder-flow .req{color:var(--warm);font-weight:700}
+#elder-flow .reqInfo{float:right;margin-top:2px;color:var(--warm)}
+#elder-flow .attention{outline:2px solid var(--brand);outline-offset:3px;border-radius:8px}
+#elder-flow .ocrQuick{justify-content:flex-start;border-bottom:1px solid var(--line);padding-bottom:13px}
+#elder-flow .paper .paperTitle{margin-top:0}
+#elder-flow .paper .orig{padding-top:10px}
+#elder-flow .paper .chips{gap:7px}
+#elder-flow .rail .navitem{font-size:15px}
+@container(max-width:690px){
+#elder-flow .serviceButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#elder-flow .serviceButtons button{min-height:44px}
+#elder-flow .ocrQuick{justify-content:center}
+#elder-flow .paper .paperTitle{font-size:16px}
+#elder-flow .paper .partTitle{padding:9px 12px}
+}
 </style>
 <script src="./ocr/tesseract.min.js"></script>
 <script src="./ocr.js"></script>
